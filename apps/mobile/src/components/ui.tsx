@@ -57,7 +57,7 @@ export function AppButton({
 }) {
   const theme = useTheme();
   const colors = {
-    primary: { backgroundColor: theme.accent, borderColor: theme.accent, color: theme.onAccent },
+    primary: { backgroundColor: theme.action, borderColor: theme.action, color: theme.onAction },
     secondary: { backgroundColor: theme.surface, borderColor: theme.borderStrong, color: theme.text },
     danger: { backgroundColor: theme.dangerSoft, borderColor: theme.dangerSoft, color: theme.danger },
     quiet: { backgroundColor: 'transparent', borderColor: 'transparent', color: theme.accent },
@@ -137,9 +137,9 @@ export function TaskCard({ task, onPress, applied }: { task: Task; onPress: () =
           {applied ? <StatusPill status="APPLIED" /> : null}
         </View>
         <Text style={[styles.cardTitle, styles.taskTitle, { color: theme.text }]}>{task.title}</Text>
-        <Text style={[styles.amount, { color: theme.accent }]}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
-        <View style={[styles.taskLocation, { backgroundColor: theme.accentSoft }]}>
-          <MapPin size={14} color={theme.accent} />
+        <Text style={[styles.amount, { color: theme.success }]}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
+        <View style={[styles.taskLocation, { backgroundColor: theme.subtle }]}>
+          <MapPin size={14} color={theme.info} />
           <Text numberOfLines={2} style={[styles.meta, styles.taskLocationText, { color: theme.text }]}>{task.locationAddress}</Text>
         </View>
         <Text numberOfLines={descriptionExpanded ? undefined : 3} style={[styles.body, { color: theme.muted }]}>{task.description}</Text>

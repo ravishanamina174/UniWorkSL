@@ -22,7 +22,7 @@ function TabIcon({ icon: Icon, focused }: { icon: LucideIcon; focused: boolean }
     Animated.timing(progress, { toValue: focused ? 1 : 0, duration: 180, useNativeDriver: true }).start();
   }, [focused, progress]);
   return <Animated.View style={{ transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }}>
-    <Icon size={23} strokeWidth={focused ? 2.3 : 1.9} color={focused ? theme.accent : theme.muted} />
+    <Icon size={22} strokeWidth={focused ? 2.1 : 1.9} color={focused ? theme.accent : theme.muted} />
   </Animated.View>;
 }
 
@@ -45,7 +45,7 @@ function FloatingTabBar({ state, descriptors }: TabBarProps) {
         if (!entry) return null;
         const focused = state.index === state.routes.indexOf(route);
         const options = descriptors[route.key]?.options;
-        return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={entry.label} accessibilityState={{ selected: focused }} onPress={() => { if (!focused) router.navigate(entry.href); }} testID={options?.tabBarButtonTestID} style={({ pressed }) => [styles.tab, focused && { backgroundColor: theme.accentSoft }, pressed && styles.pressed]}>
+        return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={entry.label} accessibilityState={{ selected: focused }} onPress={() => { if (!focused) router.navigate(entry.href); }} testID={options?.tabBarButtonTestID} style={({ pressed }) => [styles.tab, focused && { backgroundColor: theme.subtle }, pressed && styles.pressed]}>
           <TabIcon icon={entry.icon} focused={focused} />
           {focused ? <View style={[styles.activeDot, { backgroundColor: theme.accent }]} /> : null}
         </Pressable>;
@@ -67,7 +67,7 @@ export default function StudentTabs() {
 
 const styles = StyleSheet.create({
   dockPosition: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  dock: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 7, borderWidth: 1, borderRadius: 25, shadowColor: '#080B1C', shadowOpacity: 0.18, shadowRadius: 22, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  dock: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 7, borderWidth: 1, borderRadius: 25, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   tab: { flex: 1, height: 54, maxWidth: 74, alignItems: 'center', justifyContent: 'center', borderRadius: 19, gap: 3 },
   activeDot: { width: 4, height: 4, borderRadius: 2 },
   pressed: { opacity: 0.68 },

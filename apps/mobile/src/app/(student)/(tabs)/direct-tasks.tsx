@@ -46,7 +46,7 @@ export default function DirectTasksScreen() {
       <Card key={item.directTaskId} style={{ gap: 11 }}>
         <View style={styles.heading}><View style={styles.headingCopy}><Text style={[styles.eyebrow, { color: theme.muted }]}>FROM {item.posterName}</Text><Text style={[styles.title, { color: theme.text }]}>Direct offer</Text></View><StatusPill status={item.status} /></View>
         <Text style={[styles.description, { color: theme.text }]}>{item.description}</Text>
-        <Text style={[styles.amount, { color: theme.accent }]}>LKR {Number(item.amountLkr).toLocaleString('en-LK')}</Text>
+        <Text style={[styles.amount, { color: theme.success }]}>LKR {Number(item.amountLkr).toLocaleString('en-LK')}</Text>
         <View style={[styles.details, { borderColor: theme.border, backgroundColor: theme.subtle }]}>
           <View style={styles.detailRow}><CalendarDays size={16} color={theme.muted} /><Text style={[styles.detailText, { color: theme.muted }]}>{formatDate(item.scheduledAt)}</Text></View>
           <View style={styles.detailRow}><MapPin size={16} color={theme.muted} /><Text style={[styles.detailText, { color: theme.muted }]}>{item.locationAddress}</Text></View>

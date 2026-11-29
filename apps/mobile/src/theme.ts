@@ -18,20 +18,22 @@ const light = {
   dangerSoft: '#F6E9E7',
   info: '#425B9A',
   infoSoft: '#E9EDF6',
+  action: '#244F4B',
+  onAction: '#FFFFFF',
   onAccent: '#FFFFFF',
   floatingBar: 'rgba(255,255,255,0.91)',
 };
 
 const dark: typeof light = {
-  background: '#10121A',
-  surface: '#1A1D27',
-  subtle: '#232633',
+  background: '#101010',
+  surface: '#1C1C1C',
+  subtle: '#262626',
   text: '#F5F5F5',
-  muted: '#A9B0C0',
-  border: '#303542',
-  borderStrong: '#474D5D',
+  muted: '#B2B2B2',
+  border: '#353535',
+  borderStrong: '#505050',
   accent: '#BBB0FF',
-  accentSoft: '#34304E',
+  accentSoft: '#302D38',
   success: '#9BC89A',
   successSoft: '#253527',
   warning: '#E4C47A',
@@ -39,9 +41,11 @@ const dark: typeof light = {
   danger: '#E8A09A',
   dangerSoft: '#3B2928',
   info: '#A9B9E3',
-  infoSoft: '#293247',
+  infoSoft: '#252D2C',
+  action: '#A7D2C7',
+  onAction: '#102622',
   onAccent: '#19152B',
-  floatingBar: 'rgba(26,29,39,0.92)',
+  floatingBar: 'rgba(30,30,30,0.94)',
 };
 
 export type Theme = typeof light;
