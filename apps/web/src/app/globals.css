@@ -418,6 +418,20 @@ button { color: inherit; }
 .public-student-card { min-height: 295px; align-content: start; gap: 20px; padding: 26px; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
 .public-student-card:hover { transform: translateY(-4px); }
 .public-student-avatar, .category-student-avatar { display: inline-grid; width: 48px; height: 48px; place-items: center; border: 1px solid var(--border); background: var(--surface-tint); color: var(--accent); font-size: 21px; font-weight: 650; }
+.public-student-avatar { overflow: hidden; border-radius: 16px; }
+.public-student-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.category-student-avatar { overflow: hidden; border-radius: 15px; }
+.category-student-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.dashboard-notifications { position: relative; }
+.notification-bell { position: relative; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border: 2px solid var(--surface); border-radius: 10px; background: var(--accent); color: white; font-size: 10px; line-height: 14px; text-align: center; }
+.notification-panel { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; width: min(360px, calc(100vw - 28px)); max-height: 460px; overflow: auto; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 12px 30px #1014211f; }
+.notification-panel > header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.notification-panel > header button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 12px; }
+.notification-item { display: grid; gap: 5px; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.notification-item.unread { background: var(--surface-tint); }
+.notification-item span,.notification-item time,.notification-empty { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.notification-empty { padding: 18px; }
 .public-student-area { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--muted); font-size: 12px; }
 .public-student-card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); color: var(--accent); }
 .public-profile-card { max-width: 900px; margin: 35px auto 60px; gap: 34px; }

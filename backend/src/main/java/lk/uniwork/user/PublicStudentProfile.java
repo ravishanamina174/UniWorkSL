@@ -4,4 +4,4 @@ import java.util.UUID;
 
 public record PublicStudentProfile(UUID userId, String name, String primaryArea, String summary,
                                   StudentCategory primaryCategory, double rating, long reviewCount,
-                                  boolean nicReviewed) { }
+                                  boolean nicReviewed, String profileImageUrl) { }

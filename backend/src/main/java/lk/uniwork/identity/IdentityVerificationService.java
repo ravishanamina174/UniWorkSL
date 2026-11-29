@@ -170,6 +170,8 @@ public class IdentityVerificationService {
         db.update("update identity_reviews set status=?,decided_by=?,decision_reason=?,decided_at=now(),deletion_pending=true,updated_at=now() where review_id=?",next,admin,reason.trim(),id);
         db.update("update identity_verifications set status=?,method=?,verified_at=?,updated_at=now() where user_id=?",approve?"VERIFIED":"REJECTED",approve?"MANUAL_REVIEW":null,
                 approve?java.sql.Timestamp.from(Instant.now()):null,userId);
+        db.update("insert into user_notifications(notification_id,recipient_user_id,event_key,notification_type,title,message,resource_type,resource_id) values(?,?,?,'IDENTITY_REVIEW',?,?,?,?) on conflict(recipient_user_id,event_key) do nothing",
+                UUID.randomUUID(),userId,"identity-review:"+id+":"+next,"NIC review "+next.toLowerCase(),approve?"Your identity review was approved.":"Your identity review needs attention. Open your profile to review the decision.","PROFILE",userId.toString());
         db.update("insert into admin_audit_events(audit_id,admin_clerk_id,action,target_type,target_id,before_state,after_state,reason) values(?,?,'IDENTITY_REVIEW_DECIDED','IDENTITY_REVIEW',?,'PENDING',?,?)",
                 UUID.randomUUID(),admin,id,next,reason.trim());
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization() {

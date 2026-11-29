@@ -80,6 +80,17 @@ export class UniWorkApi {
   }
 
   getProfile = () => this.request<StudentProfile>('/api/v1/student/profile');
+  listNotifications = () => this.request<AppNotification[]>('/api/v1/notifications');
+  unreadNotificationCount = (type?: string) => this.request<{ count: number }>(`/api/v1/notifications/unread-count${type ? `?type=${encodeURIComponent(type)}` : ''}`);
+  unreadNotificationCounts = () => this.request<Record<string, number>>('/api/v1/notifications/unread-counts');
+  markNotificationRead = (id: string) => this.request<void>(`/api/v1/notifications/${id}/read`, { method: 'POST' });
+  markAllNotificationsRead = () => this.request<void>('/api/v1/notifications/read-all', { method: 'POST' });
+  uploadProfileImage = (asset: { uri: string; fileName?: string | null; mimeType?: string | null }) => {
+    const form = new FormData();
+    form.append('file', { uri: asset.uri, name: asset.fileName || 'profile.jpg', type: asset.mimeType || 'image/jpeg' } as unknown as Blob);
+    return this.request<{ profileImageUrl: string }>('/api/v1/student/profile/image', { method: 'POST', body: form });
+  };
+  removeProfileImage = () => this.request<void>('/api/v1/student/profile/image', { method: 'DELETE' });
   getIdentity = () => this.request<IdentityVerification>('/api/v1/student/identity');
   submitIdentity = (asset: { uri: string; fileName?: string | null; mimeType?: string | null }) => {
     const form = new FormData();
@@ -101,10 +112,10 @@ export class UniWorkApi {
   };
   getTask = (taskId: string) => this.request<Task>(`/api/v1/student/tasks/${taskId}`);
   applyForTask = (taskId: string, introduction = 'I can help with this task and will follow the agreed schedule.') => this.request<StudentTaskApplication>(`/api/v1/student/tasks/${taskId}/applications`, { method: 'POST', body: JSON.stringify({ introduction }) });
-  listApplications = (page = 0) => this.request<PageResponse<StudentTaskApplication>>(`/api/v1/student/applications?page=${page}&size=50`);
+  listApplications = (page = 0, size = 50, status?: string) => this.request<PageResponse<StudentTaskApplication>>(`/api/v1/student/applications?page=${page}&size=${size}${status ? `&status=${status}` : ''}`);
   withdrawApplication = (applicationId: string) => this.request<StudentTaskApplication>(`/api/v1/student/applications/${applicationId}/withdraw`, { method: 'POST' });
-  listAcceptedTasks = (page = 0) => this.request<PageResponse<StudentTaskExecution>>(`/api/v1/student/tasks/accepted?page=${page}&size=50`);
-  listHistory = (page = 0) => this.request<PageResponse<StudentTaskExecution>>(`/api/v1/student/history?page=${page}&size=50`);
+  listAcceptedTasks = (page = 0, size = 50) => this.request<PageResponse<StudentTaskExecution>>(`/api/v1/student/tasks/accepted?page=${page}&size=${size}`);
+  listHistory = (page = 0, size = 3) => this.request<PageResponse<StudentTaskExecution>>(`/api/v1/student/history?page=${page}&size=${size}`);
   getExecution = (taskId: string) => this.request<StudentTaskExecution>(`/api/v1/student/tasks/${taskId}/execution`);
   requestStart = (taskId: string) => this.request<StudentTaskExecution>(`/api/v1/student/tasks/${taskId}/execution/start`, { method: 'POST' });
   verifyPin = (taskId: string, pin: string) => this.request<PinVerificationResult>(`/api/v1/student/tasks/${taskId}/execution/verify-pin`, json('POST', { pin }));
@@ -120,6 +131,7 @@ export class UniWorkApi {
   submitReview = (taskId: string, input: TaskReviewInput) => this.request<TaskReview>(`/api/v1/student/tasks/${taskId}/review`, json('POST', input));
   submitReport = (taskId: string, input: SafetyReportInput) => this.request<SafetyReport>(`/api/v1/student/tasks/${taskId}/reports`, json('POST', input));
   listDirectTasks = () => this.request<DirectTask[]>('/api/v1/student/direct-tasks');
+  listDirectTaskPage = (page: number, size: number, history = false) => this.request<PageResponse<DirectTask>>(`/api/v1/student/direct-tasks/page?page=${page}&size=${size}&history=${history}`);
   actOnDirectTask = (directTaskId: string, action: 'ACCEPT' | 'DECLINE' | 'COUNTER', proposedAmount?: number) =>
     this.request<DirectTask>(`/api/v1/student/direct-tasks/${directTaskId}/action`, json('POST', { action, proposedAmount }));
   listPaymentDisputes = (taskId: string) => this.request<PaymentDispute[]>(`/api/v1/student/tasks/${taskId}/payment-disputes`);
@@ -132,6 +144,7 @@ function json(method: string, value: unknown): RequestInit {
 }
 
 export type DirectTask = { directTaskId: string; posterName: string; studentName: string; description: string; scheduledAt: string; amountLkr: number; locationAddress: string; status: string; counterAmountLkr?: number | null; taskId?: string | null };
+export type AppNotification = { notificationId: string; type: string; title: string; message: string; resourceType: string | null; resourceId: string | null; createdAt: string; readAt: string | null };
 
 function defaultMessage(status: number, path = ''): string {
   if (status === 403) return 'This account cannot use the Student app. UniWork roles cannot be switched.';

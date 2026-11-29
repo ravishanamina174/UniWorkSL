@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { ArrowRight, CheckCircle2, Compass, Handshake, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { ArrowRight, Bell, CheckCircle2, Compass, Handshake, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { AppButton, Card, Screen } from '@/components/ui';
 import { Wordmark } from '@/components/brand';
 import { useTheme } from '@/theme';
@@ -16,6 +16,7 @@ export default function StudentDashboard() {
   const theme = useTheme();
   const router = useRouter();
   return <Screen floatingTabs>
+    <View style={{ alignItems: 'flex-end' }}><AppButton title="Notifications" size="small" variant="secondary" icon={Bell} onPress={() => router.push('/(student)/notifications')} /></View>
     <ImageBackground source={require('../../../../assets/images/hero.png')} imageStyle={styles.heroImage} style={styles.hero} resizeMode="cover">
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%"><Defs><LinearGradient id="heroShade" x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0" stopColor="#101421" stopOpacity="0.12" /><Stop offset="0.48" stopColor="#101421" stopOpacity="0.62" /><Stop offset="1" stopColor="#101421" stopOpacity="0.96" /></LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#heroShade)" /></Svg>
       <View style={styles.heroContent}><Wordmark inverse /><View style={styles.heroCopyBlock}><Text style={styles.heroEyebrow}>LOCAL WORK · REAL POSSIBILITIES</Text><Text style={styles.heroTitle}>Make your next move count.</Text><Text style={styles.heroCopy}>Find flexible tasks nearby and turn your everyday skills into opportunity.</Text></View><AppButton title="Explore marketplace" icon={ArrowRight} onPress={() => router.push('/(student)/(tabs)/marketplace')} /></View>

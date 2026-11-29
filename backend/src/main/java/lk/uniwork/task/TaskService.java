@@ -48,6 +48,10 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public PageResponse<TaskResponse> listMine(String subject, int page, int size, String search, TaskStatus status) {
+        return listMine(subject,page,size,search,status,false);
+    }
+    @Transactional(readOnly = true)
+    public PageResponse<TaskResponse> listMine(String subject, int page, int size, String search, TaskStatus status, boolean history) {
         identities.requireTaskPoster(subject);
         PageRequest paging = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         String query = search == null ? "" : search.trim();
@@ -56,6 +60,10 @@ public class TaskService {
             results = tasks.findByPosterClerkUserIdAndStatusAndTitleContainingIgnoreCase(subject, status, query, paging);
         } else if (status != null) {
             results = tasks.findByPosterClerkUserIdAndStatus(subject, status, paging);
+        } else if (history && !query.isEmpty()) {
+            results = tasks.findByPosterClerkUserIdAndStatusInAndTitleContainingIgnoreCase(subject, java.util.List.of(TaskStatus.COMPLETED,TaskStatus.CANCELLED,TaskStatus.CLOSED), query, paging);
+        } else if (history) {
+            results = tasks.findByPosterClerkUserIdAndStatusIn(subject, java.util.List.of(TaskStatus.COMPLETED,TaskStatus.CANCELLED,TaskStatus.CLOSED), paging);
         } else if (!query.isEmpty()) {
             results = tasks.findByPosterClerkUserIdAndTitleContainingIgnoreCase(subject, query, paging);
         } else {

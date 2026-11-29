@@ -73,3 +73,8 @@ uniwork:
     r2-endpoint: ${R2_ENDPOINT:}
     review-retention-days: ${IDENTITY_REVIEW_RETENTION_DAYS:30}
     orphan-grace-days: ${IDENTITY_ORPHAN_GRACE_DAYS:45}
+  profile-images:
+    r2-access-key-id: ${R2_PUBLIC_ACCESS_KEY_ID:}
+    r2-secret-access-key: ${R2_PUBLIC_SECRET_ACCESS_KEY:}
+    r2-bucket-name: ${R2_PUBLIC_BUCKET_NAME:uniworksl}
+    r2-base-url: ${R2_PUBLIC_BASE_URL:}

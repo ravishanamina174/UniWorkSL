@@ -28,14 +28,14 @@ public class TaskApplicationController {
 
     @GetMapping
     public PageResponse<TaskApplicationResponse> list(@AuthenticationPrincipal Jwt jwt,
-            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
-        return applicationService.listPoster(jwt.getSubject(), null, page, size);
+            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size, @RequestParam(defaultValue="true") boolean pendingOnly) {
+        return applicationService.listPoster(jwt.getSubject(), null, page, size,pendingOnly);
     }
 
     @GetMapping("/tasks/{taskId}")
     public PageResponse<TaskApplicationResponse> listForTask(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId,
-            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
-        return applicationService.listPoster(jwt.getSubject(), taskId, page, size);
+            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size, @RequestParam(defaultValue="true") boolean pendingOnly) {
+        return applicationService.listPoster(jwt.getSubject(), taskId, page, size,pendingOnly);
     }
 
     @PostMapping("/{applicationId}/accept")

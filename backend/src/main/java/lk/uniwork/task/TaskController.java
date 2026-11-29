@@ -36,8 +36,9 @@ public class TaskController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) TaskStatus status) {
-        return service.listMine(jwt.getSubject(), page, size, search, status);
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(defaultValue = "false") boolean history) {
+        return service.listMine(jwt.getSubject(), page, size, search, status, history);
     }
 
     @GetMapping("/summary")
@@ -63,7 +64,7 @@ public class TaskController {
 
     @GetMapping("/{taskId}/applications")
     public PageResponse<TaskApplicationResponse> applications(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId,
-            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
-        return applicationService.listPoster(jwt.getSubject(), taskId, page, size);
+            @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size, @RequestParam(defaultValue="true") boolean pendingOnly) {
+        return applicationService.listPoster(jwt.getSubject(), taskId, page, size,pendingOnly);
     }
 }

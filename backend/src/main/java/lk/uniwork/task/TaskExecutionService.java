@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -26,10 +27,15 @@ public class TaskExecutionService {
     private final UserIdentityService identities;
     private final PiiEncryptionService crypto;
     private final LocationService locations;
+    private final lk.uniwork.notification.NotificationService notifications;
+    private final DirectTaskRepository directTasks;
+    @Autowired
     public TaskExecutionService(TaskRepository tasks, TaskExecutionRepository executions, StudentProfileRepository profiles,
-                                UserIdentityService identities, PiiEncryptionService crypto, LocationService locations) {
-        this.tasks = tasks; this.executions = executions; this.profiles = profiles; this.identities = identities; this.crypto = crypto; this.locations = locations;
+                                UserIdentityService identities, PiiEncryptionService crypto, LocationService locations, lk.uniwork.notification.NotificationService notifications, DirectTaskRepository directTasks) {
+        this.tasks = tasks; this.executions = executions; this.profiles = profiles; this.identities = identities; this.crypto = crypto; this.locations = locations; this.notifications=notifications; this.directTasks=directTasks;
     }
+    public TaskExecutionService(TaskRepository tasks, TaskExecutionRepository executions, StudentProfileRepository profiles, UserIdentityService identities, PiiEncryptionService crypto, LocationService locations, lk.uniwork.notification.NotificationService notifications) { this(tasks,executions,profiles,identities,crypto,locations,notifications,null); }
+    public TaskExecutionService(TaskRepository tasks, TaskExecutionRepository executions, StudentProfileRepository profiles, UserIdentityService identities, PiiEncryptionService crypto, LocationService locations) { this(tasks,executions,profiles,identities,crypto,locations,null,null); }
 
     @Transactional
     public StartTaskResponse requestStart(String subject, UUID taskId) {
@@ -65,6 +71,7 @@ public class TaskExecutionService {
         }
         execution.verifyPin(now);
         task.start();
+        notifyParticipants(task,"STARTED","Task started","“"+task.getTitle()+"” has started.");
         return new PinVerificationResponse(taskId, true, false, Math.max(0, 5 - execution.getPinAttempts()), task.getStatus().name(), now);
     }
 
@@ -101,6 +108,8 @@ public class TaskExecutionService {
         TaskExecution execution = executions.findByTaskIdAndStudentClerkUserId(taskId, subject)
                 .orElseThrow(() -> notFound("EXECUTION_NOT_FOUND", "This task execution could not be found."));
         Instant now = Instant.now(); execution.complete(paymentReceived, now); task.complete();
+        if (directTasks!=null) directTasks.findByLinkedTaskId(taskId).ifPresent(DirectTask::finish);
+        notifyParticipants(task,"COMPLETED","Task completed","“"+task.getTitle()+"” has been marked complete.");
         return StartTaskResponse.from(execution);
     }
 
@@ -136,6 +145,7 @@ public class TaskExecutionService {
     }
 
     private String context(UUID taskId, UUID studentId) { return taskId + ":" + studentId; }
+    private void notifyParticipants(Task task,String event,String title,String message) { if(notifications!=null){String key="task:"+task.getId()+":"+event; notifications.create(task.getPoster().getId(),key+":POSTER","TASK",title,message,"TASK",task.getId().toString()); executions.findByTaskId(task.getId()).ifPresent(e->notifications.create(e.getStudent().getId(),key+":STUDENT","TASK",title,message,"TASK",task.getId().toString()));} }
     private String hash(UUID taskId, UUID studentId, String salt, String pin) { return crypto.keyedHash(context(taskId, studentId) + ":" + salt + ":" + pin); }
     private ApiException conflict(String message) { return new ApiException(HttpStatus.CONFLICT, "INVALID_EXECUTION_TRANSITION", message); }
     private ApiException notFound(String code, String message) { return new ApiException(HttpStatus.NOT_FOUND, code, message); }

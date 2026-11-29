@@ -11,9 +11,10 @@ public class StudentProfileService {
     private final StudentProfileRepository profiles;
     private final PiiEncryptionService encryption;
     private final lk.uniwork.identity.IdentityVerificationService verification;
+    private final lk.uniwork.identity.R2ProfileImageStorage imageStorage;
     public StudentProfileService(UserRepository users, StudentProfileRepository profiles, PiiEncryptionService encryption,
-            lk.uniwork.identity.IdentityVerificationService verification) {
-        this.users = users; this.profiles = profiles; this.encryption = encryption; this.verification=verification;
+            lk.uniwork.identity.IdentityVerificationService verification, lk.uniwork.identity.R2ProfileImageStorage imageStorage) {
+        this.users = users; this.profiles = profiles; this.encryption = encryption; this.verification=verification; this.imageStorage=imageStorage;
     }
     @Transactional
     public StudentProfileResponse save(String subject, StudentProfileRequest request) {
@@ -43,7 +44,7 @@ public class StudentProfileService {
     private StudentProfileResponse response(StudentProfile p) {
         return new StudentProfileResponse(p.getId(), p.getFullName(), p.getAge(), p.getGender(), encryption.decrypt(p.getAddressCiphertext()),
                 p.getPhoneNumber(), encryption.decrypt(p.getNicCiphertext()), p.getUniversity(), p.getFaculty(), p.getCreatedAt(), p.getUpdatedAt(),
-                verification.status(p.getId()).status(), p.getPrimaryCategory());
+                verification.status(p.getId()).status(), p.getPrimaryCategory(), imageStorage.publicUrl(p.getProfileImageKey()));
     }
     private String clean(String value) { return value.trim(); }
 }

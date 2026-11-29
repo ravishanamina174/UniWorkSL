@@ -7,6 +7,7 @@ import { UserButton } from "@clerk/nextjs";
 import { BriefcaseBusiness, ChevronRight, Grid2X2, FileText, LayoutDashboard, UserRound } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandSymbol } from "@/components/brand/brand-symbol";
+import { DashboardNotifications } from "@/components/dashboard/dashboard-notifications";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -41,7 +42,7 @@ export function DashboardShell({ children, displayName }: { children: React.Reac
           <Link href="/#top" className="brand-lockup"><BrandSymbol className="brand-mark" /><span>UniWorkSL</span></Link>
           <div className="dashboard-breadcrumb"><span>Task Poster</span><ChevronRight size={15} aria-hidden="true" /><strong>{pageLabel}</strong></div>
         </div>
-        <div className="dashboard-top-right"><ThemeToggle /><span className="dashboard-user-name">{displayName}</span><UserButton /></div>
+        <div className="dashboard-top-right"><DashboardNotifications /><ThemeToggle /><span className="dashboard-user-name">{displayName}</span><UserButton /></div>
       </header>
       <nav ref={mobileNav} className="dashboard-mobile-nav" aria-label="Mobile dashboard navigation">
         {navigation.map(({ href, label, icon: Icon, exact }) => {

@@ -1,10 +1,11 @@
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Animated, Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, AppState, Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tabs, useRouter } from 'expo-router';
 import { ClipboardList, Compass, LayoutDashboard, UserRound, Handshake } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '@/theme';
+import { useUniWorkApi } from '@/lib/use-api';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 const tabs: Record<string, { label: string; icon: LucideIcon; href: '/(student)/(tabs)/dashboard' | '/(student)/(tabs)/marketplace' | '/(student)/(tabs)/applied' | '/(student)/(tabs)/direct-tasks' | '/(student)/(tabs)/profile' }> = {
@@ -15,23 +16,37 @@ const tabs: Record<string, { label: string; icon: LucideIcon; href: '/(student)/
   profile: { label: 'Profile', icon: UserRound, href: '/(student)/(tabs)/profile' },
 };
 
-function TabIcon({ icon: Icon, focused }: { icon: LucideIcon; focused: boolean }) {
+function TabIcon({ icon: Icon, focused, badge }: { icon: LucideIcon; focused: boolean; badge?: number }) {
   const theme = useTheme();
   const [progress] = useState(() => new Animated.Value(focused ? 1 : 0));
   useEffect(() => {
     Animated.timing(progress, { toValue: focused ? 1 : 0, duration: 180, useNativeDriver: true }).start();
   }, [focused, progress]);
-  return <Animated.View style={{ transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }}>
-    <Icon size={22} strokeWidth={focused ? 2.1 : 1.9} color={focused ? theme.accent : theme.muted} />
-  </Animated.View>;
+  return <Animated.View style={{ transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }}><View><Icon size={22} strokeWidth={focused ? 2.1 : 1.9} color={focused ? theme.accent : theme.muted} />{badge ? <View style={{ position: 'absolute', top: -7, right: -9, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: theme.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.surface }}><Text style={{ color: '#fff', fontSize: 9, fontWeight: '800' }}>{badge > 9 ? '9+' : badge}</Text></View> : null}</View></Animated.View>;
 }
 
 function FloatingTabBar({ state, descriptors }: TabBarProps) {
   const theme = useTheme();
+  const { api } = useUniWorkApi();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [applicationBadge, setApplicationBadge] = useState(0);
+  const [directBadge, setDirectBadge] = useState(0);
+  useEffect(() => {
+    if (!api) return;
+    const refresh = async () => {
+      if (AppState.currentState !== 'active') return;
+      try {
+        const counts = await api.unreadNotificationCounts();
+        setApplicationBadge((counts.APPLICATION || 0) + (counts.TASK || 0) + (counts.IDENTITY_REVIEW || 0)); setDirectBadge(counts.DIRECT_TASK || 0);
+      } catch { /* Badges recover on the next foreground refresh. */ }
+    };
+    void refresh(); const timer = setInterval(() => void refresh(), 30000);
+    const sub = AppState.addEventListener('change', (value) => { if (value === 'active') void refresh(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, [api]);
   useEffect(() => {
     const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
     const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
@@ -46,7 +61,7 @@ function FloatingTabBar({ state, descriptors }: TabBarProps) {
         const focused = state.index === state.routes.indexOf(route);
         const options = descriptors[route.key]?.options;
         return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={entry.label} accessibilityState={{ selected: focused }} onPress={() => { if (!focused) router.navigate(entry.href); }} testID={options?.tabBarButtonTestID} style={({ pressed }) => [styles.tab, focused && { backgroundColor: theme.subtle }, pressed && styles.pressed]}>
-          <TabIcon icon={entry.icon} focused={focused} />
+          <TabIcon icon={entry.icon} focused={focused} badge={entry.label === 'Applied Tasks' ? applicationBadge : entry.label === 'Direct Tasks' ? directBadge : undefined} />
           {focused ? <View style={[styles.activeDot, { backgroundColor: theme.accent }]} /> : null}
         </Pressable>;
       })}

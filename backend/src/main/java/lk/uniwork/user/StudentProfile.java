@@ -30,6 +30,7 @@ public class StudentProfile {
     @Column(nullable = false, length = 200) private String university;
     @Column(nullable = false, length = 200) private String faculty;
     @Enumerated(EnumType.STRING) @Column(name = "primary_category", length = 40) private StudentCategory primaryCategory;
+    @Column(name = "profile_image_key", length = 240) private String profileImageKey;
     @CreationTimestamp @Column(name = "created_at", nullable = false, updatable = false) private Instant createdAt;
     @UpdateTimestamp @Column(name = "updated_at", nullable = false) private Instant updatedAt;
     protected StudentProfile() { }
@@ -55,5 +56,7 @@ public class StudentProfile {
     public String getPhoneNumber() { return phoneNumber; } public String getNicCiphertext() { return nicCiphertext; }
     public String getUniversity() { return university; } public String getFaculty() { return faculty; }
     public StudentCategory getPrimaryCategory() { return primaryCategory; }
+    public String getProfileImageKey() { return profileImageKey; }
+    public void setProfileImageKey(String key) { this.profileImageKey = key; }
     public Instant getCreatedAt() { return createdAt; } public Instant getUpdatedAt() { return updatedAt; }
 }

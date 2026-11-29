@@ -12,6 +12,11 @@ public class UserIdentityService {
     public UserIdentityService(UserRepository users) { this.users = users; }
 
     @Transactional(readOnly = true)
+    public UniWorkUser requireKnownUser(String clerkUserId) {
+        return users.findByClerkUserId(clerkUserId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN,"USER_PROFILE_REQUIRED","Complete your profile before viewing notifications."));
+    }
+
+    @Transactional(readOnly = true)
     public UniWorkUser requireTaskPoster(String clerkUserId) {
         UniWorkUser user = users.findByClerkUserId(clerkUserId)
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "TASK_POSTER_PROFILE_REQUIRED", "Complete Task Poster onboarding before using this feature."));

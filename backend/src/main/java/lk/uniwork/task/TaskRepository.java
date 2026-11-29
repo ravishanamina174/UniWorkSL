@@ -14,6 +14,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     Page<Task> findByPosterClerkUserIdAndTitleContainingIgnoreCase(String clerkUserId, String query, Pageable pageable);
     Page<Task> findByPosterClerkUserIdAndStatus(String clerkUserId, TaskStatus status, Pageable pageable);
     Page<Task> findByPosterClerkUserIdAndStatusAndTitleContainingIgnoreCase(String clerkUserId, TaskStatus status, String query, Pageable pageable);
+    Page<Task> findByPosterClerkUserIdAndStatusIn(String clerkUserId, java.util.Collection<TaskStatus> statuses, Pageable pageable);
+    Page<Task> findByPosterClerkUserIdAndStatusInAndTitleContainingIgnoreCase(String clerkUserId, java.util.Collection<TaskStatus> statuses, String query, Pageable pageable);
     Page<Task> findByStatus(TaskStatus status, Pageable pageable);
     Optional<Task> findByIdAndPosterClerkUserId(UUID id, String clerkUserId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)

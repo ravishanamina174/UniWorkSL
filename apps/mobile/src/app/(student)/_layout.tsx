@@ -47,6 +47,7 @@ export default function StudentLayout() {
   if (state === 'error') return <Screen><ErrorState message={message} onRetry={() => { setState('checking'); setAttempt((value) => value + 1); }} /></Screen>;
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
     <Stack.Screen name="(tabs)" />
+    <Stack.Screen name="notifications" />
     <Stack.Screen name="task/[taskId]" />
     <Stack.Screen name="tasks/[taskId]/start" />
     <Stack.Screen name="tasks/[taskId]/complete" />

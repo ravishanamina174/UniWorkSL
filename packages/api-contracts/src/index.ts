@@ -38,6 +38,7 @@ export type TaskPosterProfile = {
   createdAt: string;
   updatedAt: string;
   verificationStatus: IdentityStatus;
+  profileImageUrl?: string | null;
 };
 
 export type IdentityStatus = "UNVERIFIED" | "MANUAL_REVIEW_PENDING" | "VERIFIED" | "REJECTED";
