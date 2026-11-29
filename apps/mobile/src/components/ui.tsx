@@ -1,14 +1,16 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin } from 'lucide-react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CircleAlert, Inbox, MapPin } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import type { Task, TaskStatus } from '@uniwork/api-contracts';
 import { radius, spacing, useTheme } from '@/theme';
 
-export function Screen({ children, scroll = true, refreshing, onRefresh, keyboardAware = false }: { children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; keyboardAware?: boolean }) {
+export function Screen({ children, scroll = true, refreshing, onRefresh, keyboardAware = false, floatingTabs = false }: { children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; keyboardAware?: boolean; floatingTabs?: boolean }) {
   const theme = useTheme();
-  const content = scroll ? <ScrollView contentContainerStyle={styles.screenContent} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets={keyboardAware && Platform.OS === 'ios'} refreshControl={onRefresh ? <RefreshControl refreshing={refreshing || false} onRefresh={onRefresh} tintColor={theme.accent} /> : undefined}>{children}</ScrollView> : <View style={styles.screenContent}>{children}</View>;
+  const insets = useSafeAreaInsets();
+  const contentStyle = [styles.screenContent, floatingTabs && { paddingBottom: Math.max(insets.bottom, 12) + 96 }];
+  const content = scroll ? <ScrollView style={styles.safe} contentContainerStyle={contentStyle} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets={keyboardAware && Platform.OS === 'ios'} refreshControl={onRefresh ? <RefreshControl refreshing={refreshing || false} onRefresh={onRefresh} tintColor={theme.accent} /> : undefined}>{children}</ScrollView> : <View style={contentStyle}>{children}</View>;
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'left', 'right']}>
       {keyboardAware ? <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>{content}</KeyboardAvoidingView> : content}
@@ -16,13 +18,13 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, keyboar
   );
 }
 
-export function ScreenHeader({ title, subtitle, trailing }: { title: string; subtitle?: string; trailing?: ReactNode }) {
+export function ScreenHeader({ title, subtitle, trailing, compact = false }: { title: string; subtitle?: string; trailing?: ReactNode; compact?: boolean }) {
   const theme = useTheme();
   return (
     <View style={styles.header}>
       <View style={styles.headerCopy}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>{title}</Text>
-        {subtitle ? <Text style={[styles.subtitle, { color: theme.muted }]}>{subtitle}</Text> : null}
+        <Text accessibilityRole="header" style={[compact ? styles.compactHeading : styles.heading, { color: theme.text }]}>{title}</Text>
+        {subtitle ? <Text style={[compact ? styles.compactSubtitle : styles.subtitle, { color: theme.muted }]}>{subtitle}</Text> : null}
       </View>
       {trailing}
     </View>
@@ -42,6 +44,7 @@ export function AppButton({
   loading = false,
   icon: Icon,
   accessibilityLabel,
+  size = 'default',
 }: {
   title: string;
   onPress: () => void;
@@ -50,6 +53,7 @@ export function AppButton({
   loading?: boolean;
   icon?: LucideIcon;
   accessibilityLabel?: string;
+  size?: 'default' | 'small';
 }) {
   const theme = useTheme();
   const colors = {
@@ -65,10 +69,10 @@ export function AppButton({
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => [styles.button, colors, (pressed || disabled) && styles.buttonPressed]}
+      style={({ pressed }) => [styles.button, size === 'small' && styles.buttonSmall, colors, (pressed || disabled) && styles.buttonPressed]}
     >
-      {loading ? <ActivityIndicator color={colors.color} /> : Icon ? <Icon size={18} color={colors.color} /> : null}
-      <Text style={[styles.buttonText, { color: colors.color }]}>{title}</Text>
+      {loading ? <ActivityIndicator color={colors.color} /> : Icon ? <Icon size={size === 'small' ? 16 : 18} color={colors.color} /> : null}
+      <Text style={[styles.buttonText, size === 'small' && styles.buttonTextSmall, { color: colors.color }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -105,7 +109,7 @@ export function SelectOption<T extends string>({ label, value, selected, onSelec
       onPress={() => onSelect(value)}
       style={[styles.option, { backgroundColor: selected ? theme.accentSoft : theme.surface, borderColor: selected ? theme.accent : theme.border }]}
     >
-      <Text style={{ color: selected ? theme.accent : theme.text, fontSize: 14, fontWeight: selected ? '600' : '400' }}>{label}</Text>
+      <Text style={{ color: selected ? theme.accent : theme.text, fontSize: 13, fontWeight: selected ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -113,7 +117,7 @@ export function SelectOption<T extends string>({ label, value, selected, onSelec
 export function StatusPill({ status }: { status: string }) {
   const theme = useTheme();
   const palette = statusPalette(status, theme);
-  return <View style={[styles.pill, { backgroundColor: palette.background }]}><Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>{formatStatus(status)}</Text></View>;
+  return <View style={[styles.pill, { backgroundColor: palette.background, borderColor: palette.text + '44' }]}><Text style={{ color: palette.text, fontSize: 11, fontWeight: '700' }}>{formatStatus(status)}</Text></View>;
 }
 
 export function SkillBadges({ skills }: { skills: string[] }) {
@@ -152,17 +156,17 @@ export function TaskCard({ task, onPress, applied }: { task: Task; onPress: () =
 
 export function LoadingState({ label = 'Loading…' }: { label?: string }) {
   const theme = useTheme();
-  return <View accessibilityRole="progressbar" style={styles.state}><ActivityIndicator color={theme.accent} /><Text style={[styles.stateText, { color: theme.muted }]}>{label}</Text></View>;
+  return <View accessibilityRole="progressbar" style={[styles.state, { borderColor: theme.border, backgroundColor: theme.surface }]}><ActivityIndicator size="large" color={theme.accent} /><Text style={[styles.stateText, { color: theme.muted }]}>{label}</Text></View>;
 }
 
 export function EmptyState({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {
   const theme = useTheme();
-  return <View style={styles.state}><Text style={[styles.cardTitle, { color: theme.text }]}>{title}</Text><Text style={[styles.body, { color: theme.muted, textAlign: 'center' }]}>{detail}</Text>{action}</View>;
+  return <View style={[styles.state, { borderColor: theme.border, backgroundColor: theme.surface }]}><View style={[styles.stateIcon, { backgroundColor: theme.accentSoft }]}><Inbox size={24} color={theme.accent} /></View><Text style={[styles.cardTitle, { color: theme.text }]}>{title}</Text><Text style={[styles.body, { color: theme.muted, textAlign: 'center' }]}>{detail}</Text>{action}</View>;
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const theme = useTheme();
-  return <View style={styles.state}><Text accessibilityRole="alert" style={[styles.body, { color: theme.danger, textAlign: 'center' }]}>{message}</Text>{onRetry ? <AppButton title="Try again" onPress={onRetry} variant="secondary" /> : null}</View>;
+  return <View style={[styles.state, { borderColor: theme.border, backgroundColor: theme.surface }]}><View style={[styles.stateIcon, { backgroundColor: theme.dangerSoft }]}><CircleAlert size={24} color={theme.danger} /></View><Text accessibilityRole="alert" style={[styles.body, { color: theme.danger, textAlign: 'center' }]}>{message}</Text>{onRetry ? <AppButton title="Try again" onPress={onRetry} variant="secondary" /> : null}</View>;
 }
 
 export function SectionTitle({ children }: { children: string }) {
@@ -193,24 +197,28 @@ export function formatDate(value: string): string {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  screenContent: { paddingHorizontal: spacing.md, paddingTop: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg, flexGrow: 1 },
+  screenContent: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: spacing.xxl, gap: 16, flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.xs },
   headerCopy: { flex: 1, gap: spacing.xs },
-  heading: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.9 },
-  subtitle: { fontSize: 15, lineHeight: 23 },
-  card: { borderWidth: 1, borderRadius: radius.dialog, padding: spacing.lg, gap: spacing.sm, elevation: 2 },
-  cardTitle: { fontSize: 17, fontWeight: '600' },
+  heading: { fontSize: 29, lineHeight: 34, fontWeight: '800', letterSpacing: -0.9 },
+  compactHeading: { fontSize: 17, lineHeight: 22, fontWeight: '700', letterSpacing: -0.2 },
+  subtitle: { fontSize: 14, lineHeight: 21 },
+  compactSubtitle: { fontSize: 12, lineHeight: 18 },
+  card: { borderWidth: 1, borderRadius: radius.dialog, padding: 17, gap: 10, shadowColor: '#10132B', shadowOpacity: 0.035, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 1 },
+  cardTitle: { fontSize: 17, fontWeight: '700' },
   body: { fontSize: 14, lineHeight: 21 },
   button: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderRadius: radius.small, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  buttonText: { fontSize: 15, fontWeight: '600' },
+  buttonSmall: { minHeight: 40, paddingHorizontal: 12, paddingVertical: 7 },
+  buttonText: { fontSize: 14, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
+  buttonTextSmall: { fontSize: 12 },
   buttonPressed: { opacity: 0.66 },
   fieldWrap: { gap: spacing.xs },
   label: { fontSize: 14, fontWeight: '600' },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: radius.small, paddingHorizontal: 12, paddingVertical: 11, fontSize: 16 },
+  input: { minHeight: 49, borderWidth: 1, borderRadius: radius.small, paddingHorizontal: 13, paddingVertical: 11, fontSize: 16 },
   multiline: { minHeight: 100, textAlignVertical: 'top' },
   helper: { fontSize: 13, lineHeight: 19 },
-  option: { minHeight: 42, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.small, borderWidth: 1 },
-  pill: { minHeight: 24, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.small },
+  option: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 11, borderRadius: 10, borderWidth: 1 },
+  pill: { minHeight: 26, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 9, borderRadius: 8, borderWidth: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   skill: { borderWidth: 1, borderRadius: radius.small, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   taskCard: { gap: 11, borderRadius: radius.dialog, padding: spacing.md },
@@ -224,7 +232,8 @@ const styles = StyleSheet.create({
   amount: { fontSize: 16, fontWeight: '700' },
   meta: { fontSize: 12, lineHeight: 18, flexShrink: 1 },
   link: { fontSize: 14, fontWeight: '600' },
-  state: { flex: 1, minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg },
+  state: { minHeight: 184, alignItems: 'center', justifyContent: 'center', gap: 10, padding: spacing.lg, borderWidth: 1, borderRadius: radius.dialog },
+  stateIcon: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 16, marginBottom: 2 },
   stateText: { fontSize: 14 },
   sectionTitle: { fontSize: 17, fontWeight: '600', marginTop: spacing.xs },
 });

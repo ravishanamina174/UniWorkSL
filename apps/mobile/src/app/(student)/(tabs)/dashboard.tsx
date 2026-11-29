@@ -1,22 +1,50 @@
 import { useRouter } from 'expo-router';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Camera, CheckCircle2, Compass, Handshake, ShieldCheck, Sparkles } from 'lucide-react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { ArrowRight, CheckCircle2, Compass, Handshake, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { AppButton, Card, Screen } from '@/components/ui';
 import { Wordmark } from '@/components/brand';
 import { useTheme } from '@/theme';
 
 const steps = [
-  { number: '01', title: 'Discover', detail: 'Find local tasks that fit your schedule and skills.', icon: Compass },
-  { number: '02', title: 'Apply', detail: 'Tell a Task Poster you are interested.', icon: Handshake },
+  { number: '01', title: 'Discover', detail: 'Find local work that fits your skills and schedule.', icon: Compass },
+  { number: '02', title: 'Apply', detail: 'Introduce yourself to a Task Poster.', icon: Handshake },
   { number: '03', title: 'Complete', detail: 'Coordinate the work and confirm completion.', icon: CheckCircle2 },
 ];
+
 export default function StudentDashboard() {
-  const theme = useTheme(); const router = useRouter();
-  return <Screen><ImageBackground source={require('../../../../assets/images/hero.png')} imageStyle={{ borderRadius: 6 }} style={styles.hero} resizeMode="cover"><View style={styles.overlay} /><View style={styles.heroContent}><Wordmark inverse /><Text style={styles.heroTitle}>Small tasks. Bigger possibilities.</Text><Text style={styles.heroCopy}>Local earning opportunities for Sri Lankan university students, built around everyday skills.</Text><AppButton title="Explore Tasks" icon={ArrowRight} onPress={() => router.push('/(student)/(tabs)/marketplace')} /></View></ImageBackground>
-    <View style={styles.section}><Text style={[styles.eyebrow, { color: theme.info }]}>01 / HOW IT WORKS</Text><Text style={[styles.title, { color: theme.text }]}>A clearer path to local work.</Text>{steps.map(({ number, title, detail, icon: Icon }) => <Card key={number}><View style={styles.row}><Icon size={22} color={theme.info} /><View style={styles.flex}><Text style={[styles.stepTitle, { color: theme.text }]}>{number} / {title}</Text><Text style={{ color: theme.muted, lineHeight: 21 }}>{detail}</Text></View></View></Card>)}</View>
-    <View style={styles.section}><Text style={[styles.eyebrow, { color: theme.warning }]}>02 / EVERYDAY SKILLS</Text><Text style={[styles.title, { color: theme.text }]}>What can you help with?</Text><Card><View style={styles.row}><Camera size={22} color={theme.warning} /><Text style={[styles.flex, { color: theme.text, lineHeight: 22 }]}>Event support, photography, errands, organization and practical assistance.</Text></View><AppButton title="Find tasks that fit" variant="secondary" onPress={() => router.push('/(student)/(tabs)/marketplace')} /></Card></View>
-    <View style={styles.section}><Text style={[styles.eyebrow, { color: theme.success }]}>03 / SAFETY & TRUST</Text><Text style={[styles.title, { color: theme.text }]}>Stay clear and connected.</Text><Card><View style={styles.row}><ShieldCheck size={23} color={theme.success} /><Text style={[styles.flex, { color: theme.text, lineHeight: 22 }]}>Agree on the task details, verify the start code in person, and choose whether to share a SafeTask guardian link. Safety reports remain available during task coordination.</Text></View><Text style={{ color: theme.muted, lineHeight: 20 }}>Payments are arranged directly with Task Posters. UniWork does not handle or protect them.</Text></Card></View>
-    <View style={[styles.brandEnd, { borderColor: theme.border }]}><Sparkles size={18} color={theme.accent} /><Wordmark /><Text style={{ color: theme.muted }}>Small tasks. Bigger possibilities.</Text></View>
+  const theme = useTheme();
+  const router = useRouter();
+  return <Screen floatingTabs>
+    <ImageBackground source={require('../../../../assets/images/hero.png')} imageStyle={styles.heroImage} style={styles.hero} resizeMode="cover">
+      <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%"><Defs><LinearGradient id="heroShade" x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0" stopColor="#101421" stopOpacity="0.12" /><Stop offset="0.48" stopColor="#101421" stopOpacity="0.62" /><Stop offset="1" stopColor="#101421" stopOpacity="0.96" /></LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#heroShade)" /></Svg>
+      <View style={styles.heroContent}><Wordmark inverse /><View style={styles.heroCopyBlock}><Text style={styles.heroEyebrow}>LOCAL WORK · REAL POSSIBILITIES</Text><Text style={styles.heroTitle}>Make your next move count.</Text><Text style={styles.heroCopy}>Find flexible tasks nearby and turn your everyday skills into opportunity.</Text></View><AppButton title="Explore marketplace" icon={ArrowRight} onPress={() => router.push('/(student)/(tabs)/marketplace')} /></View>
+    </ImageBackground>
+    <View style={styles.sectionHeading}><View><Text style={[styles.eyebrow, { color: theme.accent }]}>YOUR JOURNEY</Text><Text style={[styles.title, { color: theme.text }]}>Three simple steps</Text></View><Sparkles size={21} color={theme.accent} /></View>
+    <Card style={{ paddingVertical: 4 }}>{steps.map(({ number, title, detail, icon: Icon }, index) => <View key={number} style={[styles.step, index < steps.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.border }]}><View style={[styles.iconBox, { backgroundColor: theme.accentSoft }]}><Icon size={19} color={theme.accent} /></View><View style={styles.flex}><Text style={[styles.stepTitle, { color: theme.text }]}>{title} <Text style={{ color: theme.muted, fontWeight: '500' }}>/ {number}</Text></Text><Text style={[styles.stepDetail, { color: theme.muted }]}>{detail}</Text></View></View>)}</Card>
+    <Card style={{ backgroundColor: theme.infoSoft, borderColor: theme.infoSoft }}><View style={styles.safetyRow}><ShieldCheck size={22} color={theme.info} /><View style={styles.flex}><Text style={[styles.safetyTitle, { color: theme.text }]}>Stay clear and connected</Text><Text style={[styles.safetyCopy, { color: theme.muted }]}>Confirm task details, use the start code in person, and share a SafeTask guardian link when you choose.</Text></View></View></Card>
+    <Text style={[styles.paymentNote, { color: theme.muted }]}>Payments are arranged directly with Task Posters. UniWork does not handle or protect them.</Text>
   </Screen>;
 }
-const styles = StyleSheet.create({ hero: { minHeight: 345, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 6 }, overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#111111bb' }, heroContent: { gap: 16, padding: 23 }, heroTitle: { color: '#FFFFFF', fontSize: 36, lineHeight: 38, fontWeight: '700', letterSpacing: -1.4 }, heroCopy: { color: '#F1F1F1', fontSize: 14, lineHeight: 21 }, section: { gap: 13, marginTop: 12 }, eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.4 }, title: { fontSize: 24, lineHeight: 29, fontWeight: '700', letterSpacing: -.6 }, row: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' }, flex: { flex: 1 }, stepTitle: { fontWeight: '700', fontSize: 16, marginBottom: 4 }, brandEnd: { marginTop: 12, borderTopWidth: 1, paddingTop: 28, paddingBottom: 20, alignItems: 'center', gap: 9 } });
+
+const styles = StyleSheet.create({
+  hero: { minHeight: 338, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 20 },
+  heroImage: { borderRadius: 20 },
+  heroContent: { minHeight: 338, justifyContent: 'space-between', padding: 22, gap: 19 },
+  heroCopyBlock: { gap: 9 },
+  heroEyebrow: { color: '#D9D4FF', fontSize: 10, letterSpacing: 1.5, fontWeight: '800' },
+  heroTitle: { color: '#FFFFFF', fontSize: 34, lineHeight: 37, fontWeight: '800', letterSpacing: -1.3, maxWidth: 300 },
+  heroCopy: { color: '#F1F1F5', fontSize: 14, lineHeight: 20, maxWidth: 310 },
+  sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 9 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.5, marginBottom: 5 },
+  title: { fontSize: 22, lineHeight: 27, fontWeight: '700', letterSpacing: -0.6 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  iconBox: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
+  stepTitle: { fontSize: 14, fontWeight: '700', marginBottom: 2 },
+  stepDetail: { fontSize: 12, lineHeight: 18 },
+  safetyRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  safetyTitle: { fontSize: 15, fontWeight: '700', marginBottom: 5 },
+  safetyCopy: { fontSize: 12, lineHeight: 18 },
+  paymentNote: { fontSize: 11, lineHeight: 17, paddingHorizontal: 3 },
+});

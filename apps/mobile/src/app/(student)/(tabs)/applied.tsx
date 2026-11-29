@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { StudentTaskApplication, StudentTaskExecution } from '@uniwork/api-contracts';
 import { AppButton, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenHeader, StatusPill, formatDate } from '@/components/ui';
@@ -68,32 +68,32 @@ export default function AppliedTasksScreen() {
   }
 
   return (
-    <Screen refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }}>
+    <Screen floatingTabs refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }}>
       <ScreenHeader title="Applied tasks" subtitle="Track applications and accepted work in one place." />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 16, paddingVertical: 2 }}>
         {statusFilters.map((status) => (
-          <Pressable key={status} accessibilityRole="radio" accessibilityState={{ checked: filter === status }} onPress={() => setFilter(status)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, borderColor: filter === status ? theme.accent : theme.border, backgroundColor: filter === status ? theme.accentSoft : theme.surface }}>
+          <Pressable key={status} accessibilityRole="radio" accessibilityState={{ checked: filter === status }} onPress={() => setFilter(status)} style={{ minHeight: 38, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 19, borderWidth: 1, borderColor: filter === status ? theme.accent : theme.border, backgroundColor: filter === status ? theme.accentSoft : theme.surface }}>
             <Text style={{ color: filter === status ? theme.accent : theme.muted, fontSize: 12, fontWeight: '600' }}>{status === 'ALL' ? 'All' : titleCase(status)}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
       {loading ? <LoadingState label="Loading your tasks…" /> : error ? <ErrorState message={error} onRetry={load} /> : visibleRows.length === 0 ? <EmptyState title="No tasks in this status" detail="Applications and task progress will appear here when available." /> : (
         visibleRows.map((row) => (
-          <Card key={`${row.source}-${row.id}`}>
+          <Card key={`${row.source}-${row.id}`} style={{ gap: 9 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-              <Text style={{ flex: 1, color: theme.text, fontSize: 16, fontWeight: '600' }}>{row.title}</Text>
+              <Text style={{ flex: 1, color: theme.text, fontSize: 16, lineHeight: 21, fontWeight: '700' }}>{row.title}</Text>
               <StatusPill status={row.status} />
             </View>
-            <Text style={{ color: theme.muted, fontSize: 13 }}>{row.detail}</Text>
+            <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{row.detail}</Text>
             {row.date ? <Text style={{ color: theme.muted, fontSize: 12 }}>{formatDate(row.date)}</Text> : null}
-            <AppButton title="View task" variant="secondary" onPress={() => router.push({ pathname: '/(student)/task/[taskId]', params: { taskId: row.taskId } })} />
-            {row.source === 'application' && row.status === 'PENDING' ? <AppButton title="Withdraw application" variant="danger" onPress={() => withdraw(row.id, row.title)} /> : null}
             {row.status === 'ACCEPTED' ? <AppButton title="Start task" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/start', params: { taskId: row.taskId } })} /> : null}
             {row.status === 'STARTED' ? <AppButton title="Report completion" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/complete', params: { taskId: row.taskId } })} /> : null}
-            {row.status === 'COMPLETED' ? <AppButton title="Review task" variant="secondary" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/review', params: { taskId: row.taskId } })} /> : null}
-            {row.status === 'COMPLETED' ? <AppButton title="Safety sharing status" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/complete', params: { taskId: row.taskId } })} /> : null}
-            {row.status === 'COMPLETED' ? <AppButton title="Report a safety or payment issue" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/report', params: { taskId: row.taskId } })} /> : null}
-            {row.status === 'COMPLETED' ? <AppButton title="Report a payment issue" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/payment-dispute', params: { taskId: row.taskId } })} /> : null}
+            <AppButton title="View task details" size="small" variant="secondary" onPress={() => router.push({ pathname: '/(student)/task/[taskId]', params: { taskId: row.taskId } })} />
+            {row.source === 'application' && row.status === 'PENDING' ? <AppButton title="Withdraw application" size="small" variant="quiet" onPress={() => withdraw(row.id, row.title)} /> : null}
+            {row.status === 'COMPLETED' ? <AppButton title="Review task" size="small" variant="secondary" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/review', params: { taskId: row.taskId } })} /> : null}
+            {row.status === 'COMPLETED' ? <AppButton title="Safety sharing status" size="small" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/complete', params: { taskId: row.taskId } })} /> : null}
+            {row.status === 'COMPLETED' ? <AppButton title="Report a safety or payment issue" size="small" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/report', params: { taskId: row.taskId } })} /> : null}
+            {row.status === 'COMPLETED' ? <AppButton title="Report a payment issue" size="small" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/payment-dispute', params: { taskId: row.taskId } })} /> : null}
           </Card>
         ))
       )}

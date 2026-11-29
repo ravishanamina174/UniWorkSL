@@ -1,7 +1,8 @@
 import { STUDENT_CATEGORIES, type Gender, type StudentProfileInput } from '@uniwork/api-contracts';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { ChevronDown, ShieldCheck } from 'lucide-react-native';
 import { AppButton, Card, Screen, ScreenHeader, SelectOption, TextField } from '@/components/ui';
 import { useUniWorkApi } from '@/lib/use-api';
 import { normalizeNic, validateStudentProfile } from '@/lib/profile-validation';
@@ -26,6 +27,7 @@ export default function StudentOnboardingScreen() {
   const [errors, setErrors] = useState<ProfileFieldErrors>({});
   const [message, setMessage] = useState(configError || '');
   const [saving, setSaving] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   function update<K extends keyof StudentProfileInput>(key: K, value: StudentProfileInput[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -66,7 +68,8 @@ export default function StudentOnboardingScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
-        <ScreenHeader title="Complete your Student profile" subtitle="Your profile lets UniWork verify Student access and prepare your task account." />
+        <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: theme.accentSoft }}><Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>STUDENT SETUP</Text></View>
+        <ScreenHeader title="Build your profile" subtitle="A few details help you find local work and keep your account secure." />
         <Card>
           {field('fullName', 'Full name', { autoCapitalize: 'words' })}
           {field('age', 'Age', { keyboardType: 'numeric', helper: 'Students must be at least 16.' })}
@@ -82,11 +85,11 @@ export default function StudentOnboardingScreen() {
           {field('nic', 'NIC number', { autoCapitalize: 'characters', helper: 'Old 10-character or new 12-digit NIC format.' })}
           {field('university', 'University', { autoCapitalize: 'words' })}
           {field('faculty', 'Faculty', { autoCapitalize: 'words' })}
-          <View style={{ gap: 8 }}><Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>Primary category</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDENT_CATEGORIES.map((item) => <SelectOption key={item.value} label={item.label} value={item.value} selected={profile.primaryCategory === item.value} onSelect={(value) => update('primaryCategory', value)} />)}</View>{errors.primaryCategory ? <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 12 }}>{errors.primaryCategory}</Text> : null}</View>
+          <View style={{ gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Choose primary category" accessibilityState={{ expanded: categoriesOpen }} onPress={() => setCategoriesOpen((open) => !open)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 5 }}><View><Text style={{ color: theme.text, fontSize: 14, fontWeight: '700' }}>Primary category</Text><Text style={{ color: theme.muted, fontSize: 12 }}>{STUDENT_CATEGORIES.find((item) => item.value === profile.primaryCategory)?.label}</Text></View><ChevronDown size={18} color={theme.accent} style={{ transform: [{ rotate: categoriesOpen ? '180deg' : '0deg' }] }} /></Pressable>{categoriesOpen ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDENT_CATEGORIES.map((item) => <SelectOption key={item.value} label={item.label} value={item.value} selected={profile.primaryCategory === item.value} onSelect={(value) => { update('primaryCategory', value); setCategoriesOpen(false); }} />)}</View> : null}{errors.primaryCategory ? <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 12 }}>{errors.primaryCategory}</Text> : null}</View>
           {message ? <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 13, lineHeight: 19 }}>{message}</Text> : null}
           <AppButton title="Save Student profile" onPress={submit} loading={saving} />
         </Card>
-        <Text style={{ color: theme.muted, fontSize: 12, lineHeight: 18 }}>Your profile information is sent securely to the UniWork API. NIC and address are stored encrypted and are not shared with Task Posters.</Text>
+        <View style={{ flexDirection: 'row', gap: 9, alignItems: 'flex-start' }}><ShieldCheck size={17} color={theme.accent} /><Text style={{ flex: 1, color: theme.muted, fontSize: 12, lineHeight: 18 }}>Your profile is sent securely to the UniWork API. NIC and address are encrypted and never shared with Task Posters.</Text></View>
       </Screen>
     </KeyboardAvoidingView>
   );

@@ -5,11 +5,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Text } from 'react-native';
 import { AppButton, Card, ErrorState, LoadingState, Screen, ScreenHeader, StatusPill, TextField } from '@/components/ui';
 import { useUniWorkApi } from '@/lib/use-api';
+import { useTheme } from '@/theme';
 import type { StudentTaskExecution } from '@uniwork/api-contracts';
 
 export default function StartTaskScreen() {
   const { taskId } = useLocalSearchParams<{ taskId: string }>();
   const router = useRouter();
+  const theme = useTheme();
   const { api, error: configError } = useUniWorkApi();
   const [execution, setExecution] = useState<StudentTaskExecution | null>(null);
   const [pin, setPin] = useState('');
@@ -60,9 +62,9 @@ export default function StartTaskScreen() {
   }
   if (loading) return <LoadingState />;
   if (error) return <Screen><ErrorState message={error} onRetry={load} /></Screen>;
-  return <Screen><ScreenHeader title="Start this task" subtitle="Meet the Task Poster and ask them for the start code." />
-    <Card><StatusPill status={execution?.status || 'ACCEPTED'} /><ScreenHeader title={execution?.title || 'Task'} subtitle={`LKR ${Number(execution?.amountLkr || 0).toLocaleString('en-LK')}`} />
-      {execution?.pinVerifiedAt ? <><ScreenHeader title="Start code verified" subtitle="Location check is optional and recorded separately." /><AppButton title="Continue to task" onPress={() => router.replace({ pathname: '/(student)/tasks/[taskId]/complete', params: { taskId } })} /></> : execution?.startRequestedAt && safeStep ? <><ScreenHeader title="SafeTask guardian sharing" subtitle="You can share a private link with a parent or trusted contact. Sharing begins only after the start code is verified." /><Text style={{ color: '#737373', fontSize: 14, lineHeight: 21 }}>Share the link manually by WhatsApp, SMS, or another app. Location updates may be delayed.</Text>{safetyLink ? <><AppButton title="Copy Link" onPress={() => void Clipboard.setStringAsync(safetyLink).then(() => Alert.alert('Link copied', 'Share it with someone you trust.'))} /><AppButton title="Continue & Start Task" onPress={() => setSafeStep(false)} /></> : <><AppButton title="Generate Safety Link" loading={busy} disabled={busy} onPress={() => void generateSafetyLink()} /><AppButton title="Skip for Now" variant="secondary" onPress={() => setSafeStep(false)} /></>}</> : execution?.startRequestedAt ? <><TextField label="Four-digit start code" value={pin} onChangeText={(value) => setPin(value.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} helper="Only enter the code provided in person by the Task Poster." /><AppButton title="Verify code" loading={busy} disabled={busy} onPress={() => void verify()} /></> : <AppButton title="I am ready to start" loading={busy} onPress={() => void requestStart()} />}
+  return <Screen keyboardAware><ScreenHeader title="Start this task" subtitle="Meet the Task Poster and ask them for the start code." />
+    <Card><StatusPill status={execution?.status || 'ACCEPTED'} /><ScreenHeader compact title={execution?.title || 'Task'} subtitle={`LKR ${Number(execution?.amountLkr || 0).toLocaleString('en-LK')}`} />
+      {execution?.pinVerifiedAt ? <><ScreenHeader compact title="Start code verified" subtitle="Location check is optional and recorded separately." /><AppButton title="Continue to task" onPress={() => router.replace({ pathname: '/(student)/tasks/[taskId]/complete', params: { taskId } })} /></> : execution?.startRequestedAt && safeStep ? <><ScreenHeader compact title="SafeTask guardian sharing" subtitle="You can share a private link with a parent or trusted contact. Sharing begins only after the start code is verified." /><Text style={{ color: theme.muted, fontSize: 14, lineHeight: 21 }}>Share the link manually by WhatsApp, SMS, or another app. Location updates may be delayed.</Text>{safetyLink ? <><AppButton title="Copy Link" onPress={() => void Clipboard.setStringAsync(safetyLink).then(() => Alert.alert('Link copied', 'Share it with someone you trust.'))} /><AppButton title="Continue & Start Task" onPress={() => setSafeStep(false)} /></> : <><AppButton title="Generate Safety Link" loading={busy} disabled={busy} onPress={() => void generateSafetyLink()} /><AppButton title="Skip for Now" variant="secondary" onPress={() => setSafeStep(false)} /></>}</> : execution?.startRequestedAt ? <><TextField label="Four-digit start code" value={pin} onChangeText={(value) => setPin(value.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} helper="Only enter the code provided in person by the Task Poster." /><AppButton title="Verify code" loading={busy} disabled={busy} onPress={() => void verify()} /></> : <AppButton title="I am ready to start" loading={busy} onPress={() => void requestStart()} />}
     </Card>
     <AppButton title="Report a safety concern" variant="quiet" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/report', params: { taskId } })} />
   </Screen>;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MapPin, Navigation, ShieldCheck } from 'lucide-react-native';
-import type { ApplicationStatus, Task } from '@uniwork/api-contracts';
+import { STUDENT_CATEGORIES, type ApplicationStatus, type Task } from '@uniwork/api-contracts';
 import { AppButton, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenHeader, SectionTitle, SkillBadges, StatusPill, formatDate } from '@/components/ui';
 import { useUniWorkApi } from '@/lib/use-api';
 import { useTheme } from '@/theme';
@@ -47,7 +47,7 @@ export default function TaskDetailsScreen() {
       setApplicationStatus(application.status);
       setNotice('Your application was sent to the Task Poster.');
     } catch (cause) {
-      if (cause instanceof ApiRequestError && cause.code === 'NIC_VERIFICATION_REQUIRED') { setVerificationRequired(true); setNotice('Verify Your NIC to Apply. Complete NIC matching in your profile before applying for tasks.'); }
+      if (cause instanceof ApiRequestError && cause.code === 'NIC_VERIFICATION_REQUIRED') { setVerificationRequired(true); setNotice('Verify Your NIC to apply. Submit your NIC for review in your profile before applying for tasks.'); }
       else setNotice(cause instanceof Error ? cause.message : 'The application could not be sent.');
     } finally {
       setApplying(false);
@@ -67,8 +67,9 @@ export default function TaskDetailsScreen() {
     <Screen>
       <ScreenHeader title="Task details" subtitle="Review the work, schedule, payment, and location." trailing={<StatusPill status={task.status} />} />
       <Card>
+        {task.category ? <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{STUDENT_CATEGORIES.find((item) => item.value === task.category)?.label || task.category}</Text> : null}
         <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 23, fontWeight: '700', lineHeight: 29 }}>{task.title}</Text>
-        <Text style={{ color: theme.text, fontSize: 26, fontWeight: '700' }}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
+        <Text style={{ color: theme.accent, fontSize: 25, fontWeight: '800' }}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
         <Text style={{ color: theme.muted, fontSize: 13 }}>Payment is arranged directly with the Task Poster.</Text>
         <SectionTitle>About the task</SectionTitle>
         <Text style={{ color: theme.text, fontSize: 15, lineHeight: 23 }}>{task.description}</Text>
