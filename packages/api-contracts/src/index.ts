@@ -143,6 +143,7 @@ export type StudentProfile = StudentProfileInput & {
   createdAt: string;
   updatedAt: string;
   verificationStatus: IdentityStatus;
+  profileImageUrl?: string | null;
 };
 export type StudentCategory = "MOVING_PACKING" | "EVENTS_PROMOTIONS" | "TUTORING_EDUCATION" | "IT_TECH_SUPPORT" | "DESIGN_CREATIVE" | "PHOTOGRAPHY_VIDEO" | "SHOPPING_ERRANDS" | "DELIVERY_PICKUP" | "GARDENING_OUTDOOR" | "CLEANING_HOME" | "OFFICE_DATA_ENTRY" | "PET_CARE_ASSISTANCE";
 export const STUDENT_CATEGORIES: ReadonlyArray<{ value: StudentCategory; label: string; slug: string }> = [

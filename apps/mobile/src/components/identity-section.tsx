@@ -19,7 +19,7 @@ export function IdentitySection({ api, initialStatus, onReviewed }: { api: UniWo
   const status = state?.status ?? initialStatus;
   async function pick() {
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 1, exif: false });
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 1, exif: false, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible });
       if (result.canceled || !result.assets?.length) return;
       const chosen = result.assets[0];
       if (chosen.fileSize && chosen.fileSize > 5_000_000) { setMessage('Choose an image under 5 MB.'); return; }

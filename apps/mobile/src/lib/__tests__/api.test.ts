@@ -1,5 +1,12 @@
 import { UniWorkApi } from '../api';
 
+jest.mock('expo-file-system', () => ({
+  File: class MockFile extends Blob {
+    readonly uri: string;
+    constructor(uri: string) { super([], { type: 'image/jpeg' }); this.uri = uri; }
+  },
+}));
+
 describe('UniWorkApi', () => {
   it('sends the Clerk bearer token and JSON request body', async () => {
     const fetcher = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => new Response(JSON.stringify({ userId: 'u1' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -23,6 +30,24 @@ describe('UniWorkApi', () => {
     const api = new UniWorkApi('https://api.example.test', async () => null, signOut, fetcher as typeof fetch);
     await expect(api.getProfile()).rejects.toMatchObject({ status: 401, code: 'UNAUTHENTICATED' });
     expect(signOut).toHaveBeenCalledTimes(1); expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('sends profile and NIC images as native multipart file uploads', async () => {
+    const fetcher = jest.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({ profileImageUrl: 'https://images.example/avatar.jpg' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const api = new UniWorkApi('https://api.example.test', async () => 'student-token', undefined, fetcher as typeof fetch);
+    const asset = { uri: 'file:///cache/student-photo.jpg', fileName: 'student-photo.jpg', mimeType: 'image/jpeg' };
+
+    await api.uploadProfileImage(asset);
+    await api.submitIdentity({ ...asset, fileName: 'nic-front.jpg' });
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[0][0]).toBe('https://api.example.test/api/v1/student/profile/image');
+    expect(fetcher.mock.calls[1][0]).toBe('https://api.example.test/api/v1/student/identity/reviews');
+    for (const [, init] of fetcher.mock.calls) {
+      expect(init?.body).toBeInstanceOf(FormData);
+      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer student-token');
+      expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+    }
   });
 
   it('submits a payment complaint without a client supplied agreed amount', async () => {

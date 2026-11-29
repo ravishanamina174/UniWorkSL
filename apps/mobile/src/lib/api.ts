@@ -17,6 +17,8 @@ import type {
   PaymentDispute,
   PaymentDisputeReason,
 } from '@uniwork/api-contracts';
+import { fetch as expoFetch } from 'expo/fetch';
+import { File } from 'expo-file-system';
 
 export class ApiRequestError extends Error {
   constructor(
@@ -38,7 +40,7 @@ export class UniWorkApi {
     private readonly baseUrl: string,
     private readonly getToken: TokenGetter,
     private readonly onUnauthorized?: () => Promise<void> | void,
-    private readonly fetcher: Fetcher = fetch,
+    private readonly fetcher: Fetcher = expoFetch,
   ) {}
 
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -87,14 +89,14 @@ export class UniWorkApi {
   markAllNotificationsRead = () => this.request<void>('/api/v1/notifications/read-all', { method: 'POST' });
   uploadProfileImage = (asset: { uri: string; fileName?: string | null; mimeType?: string | null }) => {
     const form = new FormData();
-    form.append('file', { uri: asset.uri, name: asset.fileName || 'profile.jpg', type: asset.mimeType || 'image/jpeg' } as unknown as Blob);
+    form.append('file', new File(asset.uri), asset.fileName || 'profile.jpg');
     return this.request<{ profileImageUrl: string }>('/api/v1/student/profile/image', { method: 'POST', body: form });
   };
   removeProfileImage = () => this.request<void>('/api/v1/student/profile/image', { method: 'DELETE' });
   getIdentity = () => this.request<IdentityVerification>('/api/v1/student/identity');
   submitIdentity = (asset: { uri: string; fileName?: string | null; mimeType?: string | null }) => {
     const form = new FormData();
-    form.append('image', { uri: asset.uri, name: asset.fileName || 'nic.jpg', type: asset.mimeType || 'image/jpeg' } as unknown as Blob);
+    form.append('image', new File(asset.uri), asset.fileName || 'nic.jpg');
     return this.request<IdentityVerification>('/api/v1/student/identity/reviews', { method: 'POST', body: form });
   };
   saveProfile = (input: StudentProfileInput) => this.request<StudentProfile>('/api/v1/student/profile', json('PUT', input));

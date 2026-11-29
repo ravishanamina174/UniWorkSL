@@ -169,7 +169,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return <View style={[styles.state, { borderColor: theme.border, backgroundColor: theme.surface }]}><View style={[styles.stateIcon, { backgroundColor: theme.dangerSoft }]}><CircleAlert size={24} color={theme.danger} /></View><Text accessibilityRole="alert" style={[styles.body, { color: theme.danger, textAlign: 'center' }]}>{message}</Text>{onRetry ? <AppButton title="Try again" onPress={onRetry} variant="secondary" /> : null}</View>;
 }
 
-export function SectionTitle({ children }: { children: string }) {
+export function SectionTitle({ children }: { children: ReactNode }) {
   const theme = useTheme();
   return <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>{children}</Text>;
 }
