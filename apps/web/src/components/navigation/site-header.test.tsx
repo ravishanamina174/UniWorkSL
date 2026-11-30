@@ -31,7 +31,10 @@ describe("site navigation", () => {
     const mobile = screen.getByRole("navigation", { name: "Mobile navigation" });
     expect(within(mobile).queryByRole("link", { name: /moving & packing/i })).not.toBeInTheDocument();
     fireEvent.click(within(mobile).getByRole("button", { name: "Categories" }));
-    expect(within(mobile).getByRole("link", { name: /moving & packing/i })).toBeInTheDocument();
+    const categoryLinks = within(mobile).getAllByRole("link").filter((link) => link.closest("#mobile-categories"));
+    expect(categoryLinks.length).toBeGreaterThan(0);
+    expect(categoryLinks[0]).toHaveTextContent(/moving & packing/i);
+    expect(categoryLinks[0].querySelector("svg")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close navigation menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Categories" }));
     expect(screen.getByRole("button", { name: "Categories" })).toHaveAttribute("aria-expanded", "true");

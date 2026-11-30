@@ -254,3 +254,52 @@
 .dark .uniwork-landing .mobile-task-card > strong, .dark .uniwork-landing .mobile-task-card > b { color: #f2f2f5; }
 .dark .uniwork-landing .mobile-tabbar { border-color: #3b3c45; }
 .dark .uniwork-landing .mobile-tabbar span:first-child { color: #b8a7fa; }
+
+.connection-heading .accent-text{color:var(--accent-terracotta)}
+.faq-intro .accent-text,.faq-item button:hover,.faq-item button[aria-expanded="true"],.faq-plus{color:var(--accent-blue)}
+.dark .faq-intro .accent-text,.dark .faq-item button:hover,.dark .faq-item button[aria-expanded="true"],.dark .faq-plus{color:#91adeb}
+.dark .connection-heading .accent-text{color:#e69b83}
+
+/* Keep category destinations visually secondary to the main mobile links. */
+.mobile-nav-panel .mobile-categories {
+  gap: 0;
+  margin: 2px 0 8px 10px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border-strong);
+}
+.mobile-nav-panel .mobile-categories a {
+  min-height: 42px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-left: 4px;
+  border-bottom-color: color-mix(in srgb, var(--border) 65%, transparent);
+  color: var(--muted-strong);
+  font-size: 13px;
+}
+.mobile-nav-panel .mobile-categories a::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #397451;
+  content: "";
+}
+.dark .mobile-nav-panel .mobile-categories a::before { background: #8ac9a4; }
+.mobile-nav-panel .mobile-categories a:hover { color: var(--foreground); }
+
+/* The warm accent stays readable against both footer surfaces. */
+.site-footer {
+  --footer-link-accent: #825700;
+}
+.dark .site-footer { --footer-link-accent: var(--accent-yellow); }
+.site-footer .footer-link-group a:hover,
+.site-footer .footer-dashboard:hover,
+.site-footer .footer-bottom a:hover,
+.site-footer .footer-cookie-settings:hover {
+  color: var(--footer-link-accent);
+}
+.site-footer a:focus-visible,
+.site-footer button:focus-visible {
+  outline: 2px solid var(--footer-link-accent);
+  outline-offset: 3px;
+}

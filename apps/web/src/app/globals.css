@@ -667,7 +667,7 @@ button { color: inherit; }
 .poster-cta-copy li span, .dark .poster-cta-copy li span { color: var(--accent-terracotta); }
 .site-header { backdrop-filter: blur(12px); }
 .dashboard-topbar { box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 70%, transparent); }
-.dashboard-nav-link.active { box-shadow: inset 2px 0 var(--accent); }
+.dashboard-nav-link.active { box-shadow: none; }
 .dashboard-sidebar { background: var(--surface); }
 .dashboard-main { padding-top: 46px; }
 .dashboard-page-head h1 { letter-spacing: -.06em; }

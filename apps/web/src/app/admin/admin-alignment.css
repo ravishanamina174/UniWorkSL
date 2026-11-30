@@ -67,3 +67,37 @@
 
 .admin-sidebar { position: sticky; top: 62px; height: calc(100vh - 62px); align-self: start; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 980px) { .admin-sidebar { position: static; height: auto; overflow: visible; } }
+
+/* Overview: restrained semantic colors with the existing dashboard layout. */
+.admin-nav-link.active,.admin-nav-link:hover { box-shadow: none; border-left: 0; }
+.admin-heading { padding-bottom: 6px; }
+.admin-heading h1 { letter-spacing: -.045em; }
+.admin-metrics { gap: 14px; }
+.admin-metric { min-height: 168px; gap: 13px; border-top: 2px solid var(--metric-color); background: var(--surface); }
+.admin-metric:nth-child(1) { --metric-color: var(--accent-blue); }
+.admin-metric:nth-child(2) { --metric-color: var(--accent-green); }
+.admin-metric:nth-child(3) { --metric-color: var(--accent-tan); }
+.admin-metric:nth-child(4) { --metric-color: var(--accent-terracotta); }
+.admin-metric:nth-child(5) { --metric-color: var(--warning); }
+.admin-metric:nth-child(6) { --metric-color: var(--accent-blue); }
+.admin-metric > span { gap: 12px; color: var(--foreground); font-weight: 650; line-height: 1.35; }
+.admin-metric > span svg { width: 34px; height: 34px; flex: 0 0 34px; padding: 7px; border-radius: 6px; color: var(--metric-color); background: color-mix(in srgb, var(--metric-color) 12%, var(--surface)); }
+.admin-metric strong { font-size: clamp(36px, 3.5vw, 44px); font-variant-numeric: tabular-nums; line-height: 1; }
+.admin-metric small { width: fit-content; color: var(--metric-color); font-weight: 700; }
+.admin-metric:hover { border-color: var(--metric-color); background: color-mix(in srgb, var(--metric-color) 4%, var(--surface)); }
+.admin-charts article { padding: 26px; }
+.admin-charts h2 { margin: 0; font-size: 18px; }
+.admin-charts p { margin: 5px 0 26px; }
+.admin-bar { margin-top: 21px; }
+.admin-bar > div:first-child { color: var(--muted-strong); }
+.admin-bar strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.admin-charts article:nth-child(1) .admin-bar:nth-of-type(1) .admin-bar-track span { background: var(--accent-blue); }
+.admin-charts article:nth-child(1) .admin-bar:nth-of-type(2) .admin-bar-track span { background: var(--accent-green); }
+.admin-charts article:nth-child(2) .admin-bar:nth-of-type(1) .admin-bar-track span { background: var(--accent-terracotta); }
+.admin-charts article:nth-child(2) .admin-bar:nth-of-type(2) .admin-bar-track span { background: var(--accent-green); }
+.dark .admin-metric:nth-child(1),.dark .admin-metric:nth-child(6) { --metric-color: #91adeb; }
+.dark .admin-metric:nth-child(2) { --metric-color: #83bf91; }
+.dark .admin-metric:nth-child(3) { --metric-color: #d8ab7f; }
+.dark .admin-metric:nth-child(4) { --metric-color: #e49a8e; }
+.dark .admin-metric:nth-child(5) { --metric-color: var(--warning); }
+@media (max-width: 600px) { .admin-metric { min-height: 142px; } .admin-charts article { padding: 21px; } }
