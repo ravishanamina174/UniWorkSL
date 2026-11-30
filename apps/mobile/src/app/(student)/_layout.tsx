@@ -5,6 +5,7 @@ import { AppButton, ErrorState, LoadingState, Screen } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api';
 import { useUniWorkApi } from '@/lib/use-api';
 import { useTheme } from '@/theme';
+import { CancellationAlert } from '@/components/cancellation-alert';
 
 type GateState = 'checking' | 'student' | 'onboarding' | 'role-blocked' | 'error';
 
@@ -45,7 +46,7 @@ export default function StudentLayout() {
     return <Screen><ErrorState message="This account belongs to a different UniWork role. A Task Poster account cannot be changed into a Student account." /><AppButton title="Sign out" variant="secondary" onPress={async () => { await signOut(); router.replace('/sign-in'); }} /></Screen>;
   }
   if (state === 'error') return <Screen><ErrorState message={message} onRetry={() => { setState('checking'); setAttempt((value) => value + 1); }} /></Screen>;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
+  return <><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
     <Stack.Screen name="(tabs)" />
     <Stack.Screen name="notifications" />
     <Stack.Screen name="task/[taskId]" />
@@ -54,5 +55,5 @@ export default function StudentLayout() {
     <Stack.Screen name="tasks/[taskId]/review" />
     <Stack.Screen name="tasks/[taskId]/report" />
     <Stack.Screen name="tasks/[taskId]/payment-dispute" />
-  </Stack>;
+  </Stack><CancellationAlert /></>;
 }

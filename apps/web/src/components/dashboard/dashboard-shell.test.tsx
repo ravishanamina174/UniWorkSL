@@ -6,6 +6,7 @@ const route = vi.hoisted(() => ({ pathname: "/dashboard/applications" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
 vi.mock("@clerk/nextjs", () => ({ UserButton: () => <span>Account</span> }));
 vi.mock("@/components/theme/theme-toggle", () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
+vi.mock("@/components/dashboard/dashboard-notifications", () => ({ DashboardNotifications: () => <button type="button">Notifications</button> }));
 
 afterEach(() => cleanup());
 

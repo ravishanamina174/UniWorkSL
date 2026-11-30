@@ -23,6 +23,19 @@ public class NotificationService {
         return db.query("select notification_id,notification_type,title,message,resource_type,resource_id,created_at,read_at from user_notifications where recipient_user_id=? order by created_at desc limit 50", (rs,n)->new NotificationResponse(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getTimestamp(7).toInstant(),rs.getTimestamp(8)==null?null:rs.getTimestamp(8).toInstant()),user.getId());
     }
     @Transactional(readOnly=true)
+    public List<NotificationResponse> pendingCritical(String subject) {
+        var user=identities.requireKnownUser(subject);
+        return db.query("select notification_id,notification_type,title,message,resource_type,resource_id,created_at,read_at from user_notifications where recipient_user_id=? and notification_type='TASK_CANCELLATION' and acknowledged_at is null order by created_at asc",
+            (rs,n)->new NotificationResponse(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getTimestamp(7).toInstant(),rs.getTimestamp(8)==null?null:rs.getTimestamp(8).toInstant()),user.getId());
+    }
+    @Transactional
+    public void acknowledge(String subject, UUID id) {
+        var user=identities.requireKnownUser(subject);
+        int changed=db.update("update user_notifications set acknowledged_at=now() where notification_id=? and recipient_user_id=? and notification_type='TASK_CANCELLATION' and acknowledged_at is null",id,user.getId());
+        if(changed==0 && !Boolean.TRUE.equals(db.queryForObject("select exists(select 1 from user_notifications where notification_id=? and recipient_user_id=? and notification_type='TASK_CANCELLATION')",Boolean.class,id,user.getId())))
+            throw new ApiException(HttpStatus.NOT_FOUND,"NOTIFICATION_NOT_FOUND","Notification not found.");
+    }
+    @Transactional(readOnly=true)
     public long unread(String subject) { return unread(subject,null); }
     @Transactional(readOnly=true)
     public long unread(String subject,String type) { var user=identities.requireKnownUser(subject); return type==null?db.queryForObject("select count(*) from user_notifications where recipient_user_id=? and read_at is null",Long.class,user.getId()):db.queryForObject("select count(*) from user_notifications where recipient_user_id=? and read_at is null and notification_type=?",Long.class,user.getId(),type); }

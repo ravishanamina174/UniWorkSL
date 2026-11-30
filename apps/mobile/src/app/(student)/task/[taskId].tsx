@@ -3,7 +3,7 @@ import { Alert, Linking, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MapPin, Navigation, ShieldCheck } from 'lucide-react-native';
 import { STUDENT_CATEGORIES, type ApplicationStatus, type Task } from '@uniwork/api-contracts';
-import { AppButton, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenHeader, SectionTitle, SkillBadges, StatusPill, formatDate } from '@/components/ui';
+import { AppButton, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenHeader, SectionTitle, SkillBadges, StatusPill, TextField, formatDate } from '@/components/ui';
 import { useUniWorkApi } from '@/lib/use-api';
 import { useTheme } from '@/theme';
 import { ApiRequestError } from '@/lib/api';
@@ -20,6 +20,8 @@ export default function TaskDetailsScreen() {
   const [error, setError] = useState(configError || '');
   const [notice, setNotice] = useState('');
   const [verificationRequired, setVerificationRequired] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelBusy, setCancelBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!api) { setError(configError || 'The UniWork API is not configured.'); setLoading(false); return; }
@@ -53,6 +55,18 @@ export default function TaskDetailsScreen() {
       setApplying(false);
     }
   }
+  function confirmCancellation() {
+    if (!api || !task || cancelBusy || !cancelReason.trim()) return;
+    Alert.alert('Cancel this task?', 'The Task Poster will be notified of your reason. Any active SafeTask sharing will stop. You cannot undo this action.', [
+      { text: 'Keep task', style: 'cancel' },
+      { text: 'Cancel task', style: 'destructive', onPress: async () => {
+        setCancelBusy(true);
+        try { setTask(await api.cancelTask(task.taskId, cancelReason.trim())); setCancelReason(''); }
+        catch (cause) { Alert.alert('Could not cancel task', cause instanceof Error ? cause.message : 'Please try again.'); }
+        finally { setCancelBusy(false); }
+      } },
+    ]);
+  }
 
   if (loading) return <LoadingState label="Loading task details…" />;
   if (error) return <Screen><ErrorState message={error} onRetry={load} /></Screen>;
@@ -61,6 +75,7 @@ export default function TaskDetailsScreen() {
   const canApply = task.status === 'PUBLISHED' && (!applicationStatus || applicationStatus === 'WITHDRAWN');
   const scheduleStart = task.status === 'ACCEPTED' || task.status === 'STARTED';
   const completed = task.status === 'COMPLETED';
+  const canCancel = applicationStatus === 'ACCEPTED' && ['ACCEPTED', 'STARTED', 'ONGOING'].includes(task.status);
   const mapUrl = `https://www.openstreetmap.org/?mlat=${task.latitude}&mlon=${task.longitude}#map=16/${task.latitude}/${task.longitude}`;
 
   return (
@@ -90,6 +105,7 @@ export default function TaskDetailsScreen() {
       {verificationRequired ? <AppButton title="Open Profile to verify NIC" variant="secondary" onPress={() => router.push('/(student)/(tabs)/profile')} /> : null}
       {canApply ? <AppButton title="Apply for this task" onPress={apply} loading={applying} /> : null}
       {scheduleStart ? <AppButton title={task.status === 'STARTED' ? 'View task start' : 'Start task'} icon={ShieldCheck} onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/start', params: { taskId } })} /> : null}
+      {canCancel ? <Card style={{ gap: 10, borderColor: theme.border }}><Text style={{ color: theme.muted, fontSize: 13 }}>Need to leave this task? Explain what happened so the Task Poster can respond.</Text><TextField label="Reason for cancellation" value={cancelReason} onChangeText={setCancelReason} maxLength={1000} multiline /><AppButton title="Cancel task" variant="secondary" disabled={!cancelReason.trim() || cancelBusy} loading={cancelBusy} onPress={confirmCancellation} /></Card> : null}
       {completed ? <AppButton title="Leave a review" variant="secondary" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/review', params: { taskId } })} /> : null}
       {!canApply && !scheduleStart && !completed && !applicationStatus ? <Card><Text style={{ color: theme.muted, fontSize: 14 }}>This task is not accepting applications right now.</Text></Card> : null}
     </Screen>

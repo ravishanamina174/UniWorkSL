@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { BadgeCheck, ArrowRight, MapPin, Star, X } from "lucide-react";
 import { STUDENT_CATEGORIES, type StudentCategory } from "@uniwork/api-contracts";
 import { Button } from "@/components/ui/button";
@@ -94,5 +95,5 @@ export function StudentCategoriesPage() {
 }
 
 function QuoteCard({ item, decide }: { item: Quote; decide: (item: Quote, action: "ACCEPT" | "REJECT") => void }) {
-  return <article className="sent-quote-card"><div className="sent-quote-top"><strong>{item.studentName}</strong><span className="sent-quote-status" data-status={item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{item.description}</p><div className="sent-quote-meta"><span>LKR {Number(item.amountLkr).toLocaleString("en-LK")}</span><span>{item.locationAddress}</span></div>{item.counterAmountLkr && <p className="sent-quote-counter">Proposed budget: LKR {Number(item.counterAmountLkr).toLocaleString("en-LK")}</p>}{item.status === "COUNTEROFFERED" && <div className="form-actions"><Button type="button" onClick={() => decide(item, "ACCEPT")}>Accept counteroffer</Button><Button type="button" variant="secondary" onClick={() => decide(item, "REJECT")}>Reject</Button></div>}</article>;
+  return <article className="sent-quote-card"><div className="sent-quote-top"><strong>{item.studentName}</strong><span className="sent-quote-status" data-status={item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{item.description}</p><div className="sent-quote-meta"><span>LKR {Number(item.amountLkr).toLocaleString("en-LK")}</span><span>{item.locationAddress}</span></div>{item.counterAmountLkr && <p className="sent-quote-counter">Proposed budget: LKR {Number(item.counterAmountLkr).toLocaleString("en-LK")}</p>}{item.taskId && item.status === "ACCEPTED" && <Link href={`/dashboard/tasks/${item.taskId}`} className="sent-quote-task-link">Open task details and cancellation</Link>}{item.status === "COUNTEROFFERED" && <div className="form-actions"><Button type="button" onClick={() => decide(item, "ACCEPT")}>Accept counteroffer</Button><Button type="button" variant="secondary" onClick={() => decide(item, "REJECT")}>Reject</Button></div>}</article>;
 }

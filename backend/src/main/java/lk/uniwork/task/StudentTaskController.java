@@ -22,7 +22,8 @@ import java.time.LocalDate;
 public class StudentTaskController {
     private final TaskService tasks;
     private final lk.uniwork.user.UserIdentityService identities;
-    public StudentTaskController(TaskService tasks, lk.uniwork.user.UserIdentityService identities) { this.tasks = tasks; this.identities = identities; }
+    private final TaskCancellationService cancellations;
+    public StudentTaskController(TaskService tasks, lk.uniwork.user.UserIdentityService identities, TaskCancellationService cancellations) { this.tasks = tasks; this.identities = identities; this.cancellations = cancellations; }
     @GetMapping public PageResponse<TaskResponse> list(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
             @RequestParam(required = false) String search, @RequestParam(required = false) BigDecimal minAmount,
@@ -36,5 +37,9 @@ public class StudentTaskController {
     @GetMapping("/{taskId}") public TaskResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId) {
         identities.requireStudent(jwt.getSubject());
         return tasks.getStudent(jwt.getSubject(), taskId);
+    }
+    @org.springframework.web.bind.annotation.PostMapping("/{taskId}/cancel")
+    public TaskResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId, @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody TaskCancellationRequest request) {
+        return cancellations.cancel(jwt.getSubject(), taskId, request, false);
     }
 }

@@ -83,6 +83,8 @@ export class UniWorkApi {
 
   getProfile = () => this.request<StudentProfile>('/api/v1/student/profile');
   listNotifications = () => this.request<AppNotification[]>('/api/v1/notifications');
+  pendingCriticalNotifications = () => this.request<AppNotification[]>('/api/v1/notifications/critical');
+  acknowledgeNotification = (id: string) => this.request<void>(`/api/v1/notifications/${id}/acknowledge`, { method: 'POST' });
   unreadNotificationCount = (type?: string) => this.request<{ count: number }>(`/api/v1/notifications/unread-count${type ? `?type=${encodeURIComponent(type)}` : ''}`);
   unreadNotificationCounts = () => this.request<Record<string, number>>('/api/v1/notifications/unread-counts');
   markNotificationRead = (id: string) => this.request<void>(`/api/v1/notifications/${id}/read`, { method: 'POST' });
@@ -113,6 +115,7 @@ export class UniWorkApi {
     return this.request<PageResponse<Task>>(`/api/v1/student/tasks?${params.toString()}`);
   };
   getTask = (taskId: string) => this.request<Task>(`/api/v1/student/tasks/${taskId}`);
+  cancelTask = (taskId: string, reason: string) => this.request<Task>(`/api/v1/student/tasks/${taskId}/cancel`, json('POST', { reason }));
   applyForTask = (taskId: string, introduction = 'I can help with this task and will follow the agreed schedule.') => this.request<StudentTaskApplication>(`/api/v1/student/tasks/${taskId}/applications`, { method: 'POST', body: JSON.stringify({ introduction }) });
   listApplications = (page = 0, size = 50, status?: string) => this.request<PageResponse<StudentTaskApplication>>(`/api/v1/student/applications?page=${page}&size=${size}${status ? `&status=${status}` : ''}`);
   withdrawApplication = (applicationId: string) => this.request<StudentTaskApplication>(`/api/v1/student/applications/${applicationId}/withdraw`, { method: 'POST' });

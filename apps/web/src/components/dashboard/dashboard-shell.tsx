@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { BriefcaseBusiness, ChevronRight, Grid2X2, FileText, LayoutDashboard, UserRound } from "lucide-react";
@@ -24,6 +24,7 @@ const routeLabels: Record<string, string> = {
 export function DashboardShell({ children, displayName }: { children: React.ReactNode; displayName: string }) {
   const pathname = usePathname();
   const mobileNav = useRef<HTMLElement>(null);
+  const [cancellationCount, setCancellationCount] = useState(0);
   const lastSegment = pathname.split("/").filter(Boolean).at(-1) ?? "dashboard";
   const pageLabel = routeLabels[lastSegment] ?? (lastSegment === "dashboard" ? "Dashboard" : "Task Details");
 
@@ -42,12 +43,12 @@ export function DashboardShell({ children, displayName }: { children: React.Reac
           <Link href="/#top" className="brand-lockup"><BrandSymbol className="brand-mark" /><span>UniWorkSL</span></Link>
           <div className="dashboard-breadcrumb"><span>Task Poster</span><ChevronRight size={15} aria-hidden="true" /><strong>{pageLabel}</strong></div>
         </div>
-        <div className="dashboard-top-right"><DashboardNotifications /><ThemeToggle /><span className="dashboard-user-name">{displayName}</span><UserButton /></div>
+        <div className="dashboard-top-right"><DashboardNotifications onCancellationCountChange={setCancellationCount} /><ThemeToggle /><span className="dashboard-user-name">{displayName}</span><UserButton /></div>
       </header>
       <nav ref={mobileNav} className="dashboard-mobile-nav" aria-label="Mobile dashboard navigation">
         {navigation.map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-          return <Link key={href} href={href} className={`dashboard-mobile-nav-link${active ? " active" : ""}`} aria-current={active ? "page" : undefined}><Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span></Link>;
+          return <Link key={href} href={href} className={`dashboard-mobile-nav-link${active ? " active" : ""}`} aria-current={active ? "page" : undefined}><Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>{label === "Applications" && cancellationCount > 0 && <span className="cancellation-nav-count" aria-label={`${cancellationCount} unread cancellations`}>{cancellationCount}</span>}</Link>;
         })}
       </nav>
       <div className="dashboard-body">
@@ -56,7 +57,7 @@ export function DashboardShell({ children, displayName }: { children: React.Reac
           <nav aria-label="Dashboard navigation">
             {navigation.map(({ href, label, icon: Icon, exact }) => {
               const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-              return <Link key={href} className={`dashboard-nav-link${active ? " active" : ""}`} href={href} aria-current={active ? "page" : undefined}><Icon size={17} strokeWidth={1.7} aria-hidden="true" />{label}</Link>;
+              return <Link key={href} className={`dashboard-nav-link${active ? " active" : ""}`} href={href} aria-current={active ? "page" : undefined}><Icon size={17} strokeWidth={1.7} aria-hidden="true" />{label}{label === "Applications" && cancellationCount > 0 && <span className="cancellation-nav-count" aria-label={`${cancellationCount} unread cancellations`}>{cancellationCount}</span>}</Link>;
             })}
           </nav>
           <div className="dashboard-sidebar-foot">UniWork Sri Lanka · V1</div>

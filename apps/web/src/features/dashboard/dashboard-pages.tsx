@@ -95,6 +95,7 @@ export function TaskDetailsPage() {
   const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
@@ -104,20 +105,20 @@ export function TaskDetailsPage() {
   async function performAction(action: "publish" | "cancel") {
     if (!task) return;
     setBusy(true); setError("");
-    try { setTask(await api<Task>(`/api/v1/poster/tasks/${task.taskId}/${action}`, { method: "POST" })); setCancelOpen(false); router.refresh(); }
+    try { setTask(await api<Task>(`/api/v1/poster/tasks/${task.taskId}/${action}`, { method: "POST", ...(action === "cancel" && !canEdit ? { body: JSON.stringify({ reason: cancelReason.trim() }) } : {}) })); setCancelOpen(false); setCancelReason(""); router.refresh(); }
     catch (cause) { setError(cause instanceof ApiRequestError ? cause.message : cause instanceof Error ? cause.message : "The task could not be updated."); }
     finally { setBusy(false); }
   }
   if (error && !task) return <div className="form-alert" role="alert">{error}</div>;
   if (!task) return <LoadingState label="Loading task details" />;
   const canEdit = task.status === "DRAFT";
-  const canCancel = task.status === "DRAFT" || task.status === "PUBLISHED";
+  const canCancel = ["DRAFT", "PUBLISHED", "ACCEPTED", "STARTED", "ONGOING"].includes(task.status);
   return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK DETAILS" title={task.title} description="Review the current task information and status." action={<TaskStatusBadge status={task.status} />} />
     {error ? <div className="form-alert" role="alert">{error} {error.includes("verify your NIC") ? <Link href="/dashboard/profile">Verify your NIC in Profile</Link> : null}</div> : null}
     <section className="form-section"><div className="form-section-heading"><h2>Task information</h2></div><dl className="profile-details"><div><dt>Amount</dt><dd>{formatLkr(task.amountLkr)}</dd></div><div><dt>Date and time · Sri Lanka</dt><dd>{formatSriLankaDate(task.taskDateTime)}</dd></div><div className="profile-detail-full"><dt>Description</dt><dd>{task.description}</dd></div><div className="profile-detail-full"><dt>Required skills</dt><dd><span className="skill-list">{task.requiredSkills.map((skill) => <Badge key={skill}>{skill}</Badge>)}</span></dd></div><div className="profile-detail-full"><dt>Location</dt><dd>{task.locationAddress}<small className="coordinate-line">{task.latitude}, {task.longitude}</small></dd></div></dl></section>
     <div className="form-actions task-detail-actions"><ButtonLink href={`/dashboard/tasks/${task.taskId}/applications`} variant="secondary">View applications</ButtonLink>{task.status === "ACCEPTED" || task.status === "STARTED" || task.status === "COMPLETED" ? <ButtonLink href={`/dashboard/tasks/${task.taskId}/start`}>View start code &amp; status</ButtonLink> : null}{canEdit ? <ButtonLink href={`/dashboard/tasks/${task.taskId}/edit`} variant="secondary">Edit draft</ButtonLink> : null}{canEdit ? <Button disabled={busy} onClick={() => void performAction("publish")}>Publish task</Button> : null}{canCancel ? <Button variant="secondary" disabled={busy} onClick={() => setCancelOpen(true)}>Cancel task</Button> : null}<ButtonLink href="/dashboard/tasks" variant="secondary">Back to tasks</ButtonLink></div>
     <PaymentDisputePanel taskId={task.taskId} />
-    <Dialog open={cancelOpen} title="Cancel this task?" onClose={() => setCancelOpen(false)}><p>This task will no longer be available to students. You can’t undo this action.</p><div className="form-actions"><Button variant="secondary" onClick={() => setCancelOpen(false)}>Keep task</Button><Button className="button-danger" disabled={busy} onClick={() => void performAction("cancel")}>Cancel task</Button></div></Dialog>
+    <Dialog open={cancelOpen} title="Cancel this task?" onClose={() => setCancelOpen(false)}><p>{canEdit || task.status === "PUBLISHED" ? "This task will no longer be available to students." : "The Student will be notified of your reason. Any active safety sharing will stop, and a started task will be flagged for review."} You can’t undo this action.</p>{!["DRAFT", "PUBLISHED"].includes(task.status) && <label className="form-field"><span>Reason for cancellation</span><textarea className="ui-input" required maxLength={1000} value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} rows={3} /></label>}<div className="form-actions"><Button variant="secondary" onClick={() => setCancelOpen(false)}>Keep task</Button><Button className="button-danger" disabled={busy || (!["DRAFT", "PUBLISHED"].includes(task.status) && !cancelReason.trim())} onClick={() => void performAction("cancel")}>Cancel task</Button></div></Dialog>
   </div>;
 }
 

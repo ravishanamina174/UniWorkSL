@@ -27,8 +27,9 @@ import java.util.UUID;
 public class TaskController {
     private final TaskService service;
     private final TaskApplicationService applicationService;
+    private final TaskCancellationService cancellations;
 
-    public TaskController(TaskService service, TaskApplicationService applicationService) { this.service = service; this.applicationService = applicationService; }
+    public TaskController(TaskService service, TaskApplicationService applicationService, TaskCancellationService cancellations) { this.service = service; this.applicationService = applicationService; this.cancellations = cancellations; }
 
     @Operation(summary = "List tasks owned by the authenticated Task Poster")
     @GetMapping
@@ -60,7 +61,12 @@ public class TaskController {
     public TaskResponse publish(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId) { return service.publish(jwt.getSubject(), taskId); }
 
     @PostMapping("/{taskId}/cancel")
-    public TaskResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId) { return service.cancel(jwt.getSubject(), taskId); }
+    public TaskResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId, @jakarta.validation.Valid @RequestBody(required = false) TaskCancellationRequest request) {
+        TaskResponse task = service.getMine(jwt.getSubject(), taskId);
+        if (task.status() == TaskStatus.DRAFT || task.status() == TaskStatus.PUBLISHED) return service.cancel(jwt.getSubject(), taskId);
+        if (request == null) throw new lk.uniwork.common.ApiException(HttpStatus.BAD_REQUEST, "CANCELLATION_REASON_REQUIRED", "Enter a cancellation reason.");
+        return cancellations.cancel(jwt.getSubject(), taskId, request, true);
+    }
 
     @GetMapping("/{taskId}/applications")
     public PageResponse<TaskApplicationResponse> applications(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId,

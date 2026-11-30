@@ -57,6 +57,7 @@ public class TaskExecution {
     }
     public void verifyPin(Instant now) { this.pinVerifiedAt = now; this.pinLastAttemptAt = now; this.pinLastResult = "VERIFIED"; this.startedAt = now; clearPin(); }
     private void clearPin() { this.pinHash = null; this.pinSalt = null; this.pinExpiresAt = null; }
+    public void cancelPin() { clearPin(); }
     public void recordLocation(boolean verified, Double distanceMeters, Double accuracyMeters, String result, Instant now) {
         this.locationVerified = verified; this.locationDistanceMeters = distanceMeters; this.locationAccuracyMeters = accuracyMeters;
         this.locationResult = result; this.locationCheckedAt = now;

@@ -148,9 +148,9 @@ public class AdminService {
         return new CaseDetail<>(rows.getFirst(), notes("DISPUTE",disputeId));
     }
 
-    private static final String REPORT_FROM = " from safety_reports r join tasks t on t.task_id=r.task_id join student_profiles sp on sp.user_id=r.reporter_user_id join task_poster_profiles pp on pp.user_id=t.poster_user_id";
+    private static final String REPORT_FROM = " from safety_reports r join tasks t on t.task_id=r.task_id left join student_profiles sp on sp.user_id=r.reporter_user_id left join task_poster_profiles rp on rp.user_id=r.reporter_user_id join task_poster_profiles pp on pp.user_id=t.poster_user_id";
     private static final RowMapper<SafetyCase> REPORT = (rs,row) -> new SafetyCase(id(rs,"report_id"),id(rs,"task_id"),rs.getString("task_title"),rs.getString("category"),rs.getString("description"),rs.getString("status"),time(rs,"created_at"),rs.getString("reporter_name"),rs.getString("poster_name"));
-    private static final String REPORT_SELECT = "select r.report_id,r.task_id,t.title task_title,r.category,r.description,r.status,r.created_at,sp.full_name reporter_name,pp.full_name poster_name";
+    private static final String REPORT_SELECT = "select r.report_id,r.task_id,t.title task_title,r.category,r.description,r.status,r.created_at,coalesce(sp.full_name,rp.full_name) reporter_name,pp.full_name poster_name";
     @Transactional(readOnly = true)
     public PageResponse<SafetyCase> safetyCases(int number, int size, String status) {
         String filter = " where (?='' or r.status=?)";
