@@ -34,4 +34,9 @@ describe("authenticated API client", () => {
     await expect(apiRequest("/api/v1/poster/direct-tasks", { method: "POST", body: "{}" }))
       .rejects.toMatchObject({ code: "VALIDATION_FAILED", fieldErrors: { latitude: "numeric value out of bounds" } });
   });
+
+  it("accepts a successful action with no response body", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+    await expect(apiRequest<void>("/api/v1/notifications/read-all", { method: "POST" })).resolves.toBeUndefined();
+  });
 });

@@ -1,3 +1,4 @@
+import "./dashboard-workspace.css";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { DashboardConfigurationRequired, hasClerkConfiguration } from "@/components/dashboard/dashboard-access-state";

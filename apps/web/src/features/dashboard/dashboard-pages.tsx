@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowRight, BriefcaseBusiness, CalendarDays, MapPin, Plus, Search } from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, BriefcaseBusiness, CalendarDays, CheckCircle2, ClipboardList, FileClock, Grid2X2, MapPin, Plus, Search, Send } from "lucide-react";
 import type { PageResponse, PosterExecution, Task, TaskApplication, TaskStatus, TaskSummary } from "@uniwork/api-contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -42,11 +42,16 @@ export function DashboardHomePage() {
   if (error) return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK POSTER WORKSPACE" title="Dashboard" description="A current view of your task activity." /><div className="form-alert" role="alert">{error}</div><Button variant="secondary" onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</Button></div>;
   if (!summary) return <LoadingState label="Loading your dashboard" />;
   const metrics = [
-    { label: "Total posted", value: summary.totalPosted }, { label: "Published", value: summary.published }, { label: "Accepted", value: summary.accepted }, { label: "Ongoing", value: summary.ongoing }, { label: "Completed", value: summary.completed }, { label: "Pending applications", value: summary.pendingApplications },
+    { label: "Total posted", value: summary.totalPosted, icon: ClipboardList, tone: "orange", hint: "All task records" },
+    { label: "Published", value: summary.published, icon: Send, tone: "blue", hint: "Visible to students" },
+    { label: "Accepted", value: summary.accepted, icon: CheckCircle2, tone: "green", hint: "Students selected" },
+    { label: "Ongoing", value: summary.ongoing, icon: Activity, tone: "teal", hint: "Work in progress" },
+    { label: "Completed", value: summary.completed, icon: BriefcaseBusiness, tone: "neutral", hint: "Finished tasks" },
+    { label: "Pending applications", value: summary.pendingApplications, icon: FileClock, tone: "amber", hint: "Awaiting your review" },
   ];
-  return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK POSTER WORKSPACE" title="Dashboard" description="A current view of your task activity." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} />
-    <section className="metric-grid" aria-label="Task summary">{metrics.map((metric) => <article className="metric-panel" key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong></article>)}</section>
-    <section className="dashboard-section"><div className="dashboard-section-head"><div><h2>Get started</h2><p>Manage tasks and review student applications from your workspace.</p></div></div><div className="quick-actions"><Link href="/dashboard/tasks"><BriefcaseBusiness size={18} /><span><strong>View posted tasks</strong><small>Open your task list</small></span><ArrowRight size={16} /></Link><Link href="/dashboard/applications"><CalendarDays size={18} /><span><strong>Review applications</strong><small>{summary.pendingApplications} pending</small></span><ArrowRight size={16} /></Link></div></section>
+  return <div className="dashboard-content-stack dashboard-home"><section className="dashboard-home-hero"><PageHeader eyebrow="TASK POSTER WORKSPACE" title="Dashboard" description="A current view of your task activity." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} /><div className="dashboard-home-hero-detail"><span className="dashboard-home-pulse" /> Your workspace at a glance <span>·</span> {summary.pendingApplications} application{summary.pendingApplications === 1 ? "" : "s"} awaiting review</div></section>
+    <section className="dashboard-home-metrics" aria-label="Task summary"><div className="dashboard-home-section-heading"><div><p className="eyebrow">TASK ACTIVITY</p><h2>Overview</h2></div><span>Current totals</span></div><div className="metric-grid">{metrics.map(({ label, value, icon: Icon, tone, hint }) => <article className={`metric-panel metric-${tone}`} key={label}><div className="metric-panel-top"><span>{label}</span><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></div><strong>{value}</strong><small>{hint}</small></article>)}</div></section>
+    <section className="dashboard-section dashboard-home-actions"><div className="dashboard-section-head"><div><p className="eyebrow">NEXT STEPS</p><h2>Keep work moving</h2><p>Manage tasks and review student applications from your workspace.</p></div></div><div className="quick-actions"><Link href="/dashboard/tasks"><BriefcaseBusiness size={18} /><span><strong>View posted tasks</strong><small>Open your task list</small></span><ArrowRight size={16} /></Link><Link href="/dashboard/applications"><CalendarDays size={18} /><span><strong>Review applications</strong><small>{summary.pendingApplications} pending</small></span><ArrowRight size={16} /></Link><Link href="/dashboard/student-categories"><Grid2X2 size={18} /><span><strong>Explore student categories</strong><small>Find students by skill</small></span><ArrowRight size={16} /></Link></div></section>
   </div>;
 }
 

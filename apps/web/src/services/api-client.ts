@@ -34,5 +34,6 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiRequestError(response.status, body.message || `Request failed (${response.status}).`, body.code,
       (body as Partial<ApiError> & { fieldErrors?: Record<string, string> }).fieldErrors ?? {});
   }
-  return await response.json() as T;
+  const body = await response.text();
+  return body ? JSON.parse(body) as T : undefined as T;
 }
