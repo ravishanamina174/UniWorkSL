@@ -40,7 +40,22 @@ export function SiteHeader() {
     <header id="top" className="site-header">
       <div className="site-header-inner">
         <Link href="/#top" className="brand-lockup" aria-label="UniWorkSL home"><BrandSymbol className="brand-mark" /><span className="brand-wordmark">UniWorkSL</span></Link>
-        <nav className="desktop-nav" aria-label="Main navigation">{links.map((link) => <Link key={link.href} href={`/${link.href}`} onClick={() => setCategoriesOpen(false)}>{link.label}</Link>)}<div ref={categoriesRef} className="categories-nav" onMouseEnter={() => setCategoriesOpen(true)} onMouseLeave={() => setCategoriesOpen(false)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoriesOpen(false); }}><button type="button" aria-expanded={categoriesOpen} aria-controls="desktop-categories" onClick={() => setCategoriesOpen(true)}>Categories <ChevronDown size={14} aria-hidden="true" /></button><div id="desktop-categories" className="categories-dropdown" data-open={categoriesOpen} aria-hidden={!categoriesOpen} inert={!categoriesOpen}><span className="categories-dropdown-heading">Explore categories</span><div className="categories-dropdown-grid">{STUDENT_CATEGORIES.map((category, index) => { const Icon = categoryIcons[index]; return <Link href={`/categories/${category.slug}`} onClick={() => setCategoriesOpen(false)} key={category.value}><span className="categories-dropdown-icon"><Icon size={17} strokeWidth={1.8} aria-hidden="true" /></span><span>{category.label}</span></Link>; })}</div></div></div></nav>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {links.map((link) => <Link key={link.href} href={`/${link.href}`} onClick={() => setCategoriesOpen(false)}>{link.label}</Link>)}
+          <div ref={categoriesRef} className="categories-nav" onMouseEnter={() => setCategoriesOpen(true)} onMouseLeave={() => setCategoriesOpen(false)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoriesOpen(false); }}>
+            <button type="button" aria-expanded={categoriesOpen} aria-controls="desktop-categories" onClick={() => setCategoriesOpen(true)}>Categories <ChevronDown size={14} aria-hidden="true" /></button>
+            <div id="desktop-categories" className="categories-dropdown" data-open={categoriesOpen} aria-hidden={!categoriesOpen} inert={!categoriesOpen}>
+              <div className="categories-dropdown-heading"><span>EXPLORE CATEGORIES</span><strong>Find the right kind of help.</strong></div>
+              <div className="categories-dropdown-grid">{STUDENT_CATEGORIES.map((category, index) => {
+                const Icon = categoryIcons[index];
+                return <Link href={`/categories/${category.slug}`} aria-label={category.label} onClick={() => setCategoriesOpen(false)} key={category.value}>
+                  <span className="categories-dropdown-card-top"><span className="categories-dropdown-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><Icon size={19} strokeWidth={1.7} aria-hidden="true" /></span>
+                  <span className="categories-dropdown-card-label">{category.label}<ArrowUpRight size={15} strokeWidth={1.7} aria-hidden="true" /></span>
+                </Link>;
+              })}</div>
+            </div>
+          </div>
+        </nav>
         <div className="header-actions"><ThemeToggle /><Link className="header-download" href="/#student-app">Download app</Link>{isLoaded && <Link className="header-dashboard" href={isAdmin ? "/admin/dashboard" : "/dashboard"}>{isAdmin ? <>Open Admin Workspace <LayoutDashboard size={15} aria-hidden="true" /></> : <>Post a task <ArrowUpRight size={15} aria-hidden="true" /></>}</Link>}</div>
         <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => { setMenuOpen((open) => !open); setMobileCategoriesOpen(false); }}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
       </div>

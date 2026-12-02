@@ -17,6 +17,10 @@
   --warning: #8b621e;
   --error: var(--dashboard-coral);
   --focus-ring: 0 0 0 3px #3479a536;
+  --dashboard-nav-highlight: #eceeef;
+  --dashboard-primary: #111;
+  --dashboard-primary-hover: #303335;
+  --dashboard-primary-text: #fff;
   background: var(--background);
 }
 .dark .dashboard-root {
@@ -38,6 +42,10 @@
   --warning: #e6c17d;
   --error: var(--dashboard-coral);
   --focus-ring: 0 0 0 3px #8fc5e840;
+  --dashboard-nav-highlight: #2a2c2f;
+  --dashboard-primary: #fff;
+  --dashboard-primary-hover: #e7e7e5;
+  --dashboard-primary-text: #17191a;
 }
 .dashboard-root :focus-visible { outline-color: var(--accent); }
 .dashboard-topbar { background: var(--surface); }
@@ -45,10 +53,10 @@
 .dashboard-body { grid-template-columns: 224px minmax(0, 1fr); }
 .dashboard-collapsed .dashboard-body { grid-template-columns: 74px minmax(0, 1fr); }
 .dashboard-nav-link { position: relative; min-height: 43px; border-radius: 5px; }
-.dashboard-nav-link.active { background: color-mix(in srgb, var(--dashboard-blue) 13%, var(--surface)); color: var(--accent-strong); }
-.dashboard-nav-link:hover { background: color-mix(in srgb, var(--dashboard-blue) 7%, var(--surface)); color: var(--foreground); }
+.dashboard-nav-link.active { background: var(--dashboard-nav-highlight); color: var(--foreground); box-shadow: none; }
+.dashboard-root .dashboard-nav-link:hover { background: var(--dashboard-nav-highlight); color: var(--muted-strong); }
+.dashboard-root .dashboard-nav-link.active:hover { color: var(--foreground); }
 .dashboard-nav-link svg { color: var(--nav-icon-color); }
-.dashboard-nav-link.active { box-shadow: inset 2px 0 var(--accent); }
 .nav-overview { --nav-icon-color: #3479a5; }
 .nav-tasks { --nav-icon-color: #bc7836; }
 .nav-applications { --nav-icon-color: #b96062; }
@@ -73,9 +81,8 @@
 .dashboard-content-stack { width: 100%; max-width: 1280px; }
 .dashboard-page-head h1 { font-weight: 650; }
 .dashboard-page-head .eyebrow { color: var(--muted); }
-.dashboard-root .button-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
-.dark .dashboard-root .button-primary { color: #111b22; }
-.dashboard-root .button-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); opacity: 1; }
+.dashboard-root .button-primary { border-color: var(--dashboard-primary); background: var(--dashboard-primary); color: var(--dashboard-primary-text); }
+.dashboard-root .button-primary:hover { border-color: var(--dashboard-primary-hover); background: var(--dashboard-primary-hover); opacity: 1; }
 .dashboard-root .button-secondary:hover,.dashboard-root .text-link:hover { border-color: var(--accent); color: var(--accent-strong); }
 .dashboard-root .ui-input,.dashboard-root .ui-textarea { background: var(--surface); }
 .dashboard-root .form-section,.dashboard-root .dashboard-section,.dashboard-root .task-row,.dashboard-root .application-row { background: var(--surface); }
@@ -149,8 +156,8 @@
   .dashboard-root .dashboard-mobile-nav::-webkit-scrollbar { display: none; }
   .dashboard-root .dashboard-mobile-nav-link { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--muted-strong); font-size: 12px; font-weight: 620; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease, color 180ms ease; }
   .dashboard-root .dashboard-mobile-nav-link svg { flex: 0 0 auto; color: var(--nav-icon-color); }
-  .dashboard-root .dashboard-mobile-nav-link:hover { border-color: color-mix(in srgb, var(--nav-icon-color) 40%, var(--border)); background: color-mix(in srgb, var(--nav-icon-color) 7%, var(--surface)); }
-  .dashboard-root .dashboard-mobile-nav-link.active { border-color: color-mix(in srgb, var(--dashboard-blue) 50%, var(--border)); background: color-mix(in srgb, var(--dashboard-blue) 12%, var(--surface)); color: var(--accent-strong); box-shadow: inset 0 -2px var(--dashboard-blue); }
+  .dashboard-root .dashboard-mobile-nav-link:hover { background: var(--dashboard-nav-highlight); }
+  .dashboard-root .dashboard-mobile-nav-link.active { border-color: var(--border); background: var(--dashboard-nav-highlight); color: var(--foreground); box-shadow: none; }
   .dashboard-root .dashboard-mobile-nav-link .cancellation-nav-count { min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; }
   .dashboard-collapse-control { display: none; }
   .dashboard-main { padding: 24px 16px 48px; overflow-x: clip; }
