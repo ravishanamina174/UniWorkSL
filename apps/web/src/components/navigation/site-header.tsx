@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Camera, ChevronDown, ClipboardList, GraduationCap, House, LayoutDashboard, Menu, Monitor, Package, Palette, PawPrint, ShoppingBag, Sprout, Truck, X } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandSymbol } from "@/components/brand/brand-symbol";
@@ -13,6 +13,7 @@ const links = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#safety", label: "Student safety" },
 ];
+const categoryIcons = [Package, CalendarDays, GraduationCap, Monitor, Palette, Camera, ShoppingBag, Truck, Sprout, House, ClipboardList, PawPrint];
 
 export function SiteHeader() {
   const { user, isLoaded } = useUser();
@@ -39,7 +40,7 @@ export function SiteHeader() {
     <header id="top" className="site-header">
       <div className="site-header-inner">
         <Link href="/#top" className="brand-lockup" aria-label="UniWorkSL home"><BrandSymbol className="brand-mark" /><span className="brand-wordmark">UniWorkSL</span></Link>
-        <nav className="desktop-nav" aria-label="Main navigation">{links.map((link) => <Link key={link.href} href={`/${link.href}`} onClick={() => setCategoriesOpen(false)}>{link.label}</Link>)}<div ref={categoriesRef} className="categories-nav" onMouseEnter={() => setCategoriesOpen(true)} onMouseLeave={() => setCategoriesOpen(false)}><button type="button" aria-expanded={categoriesOpen} aria-controls="desktop-categories" onClick={() => setCategoriesOpen(true)}>Categories <ChevronDown size={14} aria-hidden="true" /></button>{categoriesOpen && <div id="desktop-categories" className="categories-dropdown">{STUDENT_CATEGORIES.map((category) => <Link href={`/categories/${category.slug}`} onClick={() => setCategoriesOpen(false)} key={category.value}>{category.label}</Link>)}</div>}</div></nav>
+        <nav className="desktop-nav" aria-label="Main navigation">{links.map((link) => <Link key={link.href} href={`/${link.href}`} onClick={() => setCategoriesOpen(false)}>{link.label}</Link>)}<div ref={categoriesRef} className="categories-nav" onMouseEnter={() => setCategoriesOpen(true)} onMouseLeave={() => setCategoriesOpen(false)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoriesOpen(false); }}><button type="button" aria-expanded={categoriesOpen} aria-controls="desktop-categories" onClick={() => setCategoriesOpen(true)}>Categories <ChevronDown size={14} aria-hidden="true" /></button><div id="desktop-categories" className="categories-dropdown" data-open={categoriesOpen} aria-hidden={!categoriesOpen} inert={!categoriesOpen}><span className="categories-dropdown-heading">Explore categories</span><div className="categories-dropdown-grid">{STUDENT_CATEGORIES.map((category, index) => { const Icon = categoryIcons[index]; return <Link href={`/categories/${category.slug}`} onClick={() => setCategoriesOpen(false)} key={category.value}><span className="categories-dropdown-icon"><Icon size={17} strokeWidth={1.8} aria-hidden="true" /></span><span>{category.label}</span></Link>; })}</div></div></div></nav>
         <div className="header-actions"><ThemeToggle /><Link className="header-download" href="/#student-app">Download app</Link>{isLoaded && <Link className="header-dashboard" href={isAdmin ? "/admin/dashboard" : "/dashboard"}>{isAdmin ? <>Open Admin Workspace <LayoutDashboard size={15} aria-hidden="true" /></> : <>Post a task <ArrowUpRight size={15} aria-hidden="true" /></>}</Link>}</div>
         <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => { setMenuOpen((open) => !open); setMobileCategoriesOpen(false); }}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
       </div>

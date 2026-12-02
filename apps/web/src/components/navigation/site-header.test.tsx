@@ -38,8 +38,14 @@ describe("site navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close navigation menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Categories" }));
     expect(screen.getByRole("button", { name: "Categories" })).toHaveAttribute("aria-expanded", "true");
+    const desktopCategories = document.getElementById("desktop-categories");
+    expect(desktopCategories).not.toHaveAttribute("inert");
+    const desktopLinks = within(desktopCategories!).getAllByRole("link");
+    expect(desktopLinks).toHaveLength(12);
+    expect(desktopLinks.every((link) => link.querySelector("svg"))).toBe(true);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByRole("button", { name: "Categories" })).toHaveAttribute("aria-expanded", "false");
+    expect(desktopCategories).toHaveAttribute("inert");
     fireEvent.click(screen.getByRole("button", { name: "Categories" }));
     fireEvent.pointerDown(document.body);
     expect(screen.getByRole("button", { name: "Categories" })).toHaveAttribute("aria-expanded", "false");

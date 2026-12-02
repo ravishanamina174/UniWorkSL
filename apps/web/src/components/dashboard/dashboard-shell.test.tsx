@@ -18,7 +18,8 @@ describe("Task Poster navigation", () => {
       expect(within(desktop).getByRole("link", { name: label })).toBeInTheDocument();
     }
     expect(within(desktop).getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("button", { name: "Open dashboard navigation" })).toHaveAttribute("aria-expanded", "false");
+    const mobile = screen.getByRole("navigation", { name: "Mobile dashboard navigation" });
+    expect(within(mobile).getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
   });
 
   it("marks nested task routes as Posted Tasks", () => {
@@ -31,19 +32,19 @@ describe("Task Poster navigation", () => {
     const { unmount } = render(<DashboardShell displayName="Poster"><p>Page content</p></DashboardShell>);
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Posted Tasks" })).toHaveAttribute("title", "Posted Tasks");
+    expect(within(screen.getByRole("navigation", { name: "Dashboard navigation" })).getByRole("link", { name: "Posted Tasks" })).toHaveAttribute("title", "Posted Tasks");
     expect(window.localStorage.getItem("uniwork-poster-sidebar-collapsed")).toBe("true");
     unmount();
     render(<DashboardShell displayName="Poster"><p>Page content</p></DashboardShell>);
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
   });
 
-  it("opens the mobile drawer and closes it with Escape", () => {
+  it("keeps every route in the horizontal mobile navigation", () => {
     render(<DashboardShell displayName="Poster"><p>Page content</p></DashboardShell>);
-    fireEvent.click(screen.getByRole("button", { name: "Open dashboard navigation" }));
-    expect(screen.getByRole("button", { name: "Close dashboard navigation", expanded: true })).toBeInTheDocument();
-    expect(screen.getByLabelText("Dashboard sidebar")).toHaveAttribute("data-open", "true");
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByLabelText("Dashboard sidebar")).toHaveAttribute("data-open", "false");
+    const mobile = screen.getByRole("navigation", { name: "Mobile dashboard navigation" });
+    for (const label of ["Dashboard", "Posted Tasks", "Applications", "Student Categories", "Profile"]) {
+      expect(within(mobile).getByRole("link", { name: label })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("button", { name: "Open dashboard navigation" })).not.toBeInTheDocument();
   });
 });
