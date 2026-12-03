@@ -354,14 +354,7 @@ button { color: inherit; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px; }
 .form-field { display: grid; align-content: start; gap: 7px; min-width: 0; }
 .form-field > span { color: var(--foreground); font-size: 11px; font-weight: 560; }
-.field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.field-label-row > span { color: inherit; font-size: inherit; font-weight: inherit; }
-.ai-preview { display: grid; gap: 16px; padding: 18px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--surface-tint); }
-.ai-preview > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
-.ai-preview dl { display: grid; gap: 12px; margin: 0; }
-.ai-preview dl > div { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--border); background: var(--background); }
-.ai-preview dt { color: var(--muted); font-size: 10px; }
-.ai-preview dd { margin: 0; color: var(--foreground); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.form-field > label { color: var(--foreground); font-size: 11px; font-weight: 560; }
 .form-field small, .field-hint { color: var(--muted); font-size: 10px; line-height: 1.55; }
 .form-field-full { grid-column: 1 / -1; }
 .ui-textarea { min-height: 120px; resize: vertical; }

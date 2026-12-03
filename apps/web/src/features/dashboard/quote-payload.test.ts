@@ -25,4 +25,13 @@ describe("direct task quote payload", () => {
     }, { latitude: 6.927078, longitude: 79.861243 });
     expect(result.errors.amountLkr).toMatch(/two decimal places/);
   });
+
+  it("rejects descriptions over 200 words even when under 2,000 characters", () => {
+    const result = prepareQuote("student-id", "MOVING_PACKING", {
+      description: Array.from({ length: 201 }, () => "work").join(" "),
+      scheduledAt: "2026-12-01T14:30", amountLkr: "2500", locationAddress: "Colombo",
+    }, { latitude: 6.927078, longitude: 79.861243 });
+    expect(result.errors.description).toMatch(/200 words/);
+    expect(result.payload).toBeNull();
+  });
 });

@@ -97,13 +97,13 @@ Task availability depends on listings published by Task Posters.
 
 ---
 
-## 05 / INTELLIGENT FEATURES
+## 05 / MARKETPLACE FEATURES
 
-UniWorkSL combines a straightforward task marketplace with carefully designed AI-assisted features.
+UniWorkSL combines a straightforward task marketplace with tools for finding suitable work and students.
 
 | Feature | Description |
 |---|---|
-| **AI Text Enhancement** | Helps Task Posters improve the grammar and clarity of task titles and descriptions while preserving their intended meaning. |
+| **Voice Input** | Lets Task Posters dictate task and quote descriptions in supported browsers. |
 | **Student Professional Profiles** | Students can optionally share skills, availability, preferred work areas, languages, and a professional summary. |
 | **Student Lookup Agent** | Helps Task Posters discover opted-in student profiles based on task requirements, skills, location preferences, and availability. |
 | **Explainable Matching** | Provides estimated match scores and relevant matching reasons rather than guaranteed predictions. |
@@ -130,7 +130,7 @@ A shared backend powering two dedicated user experiences.
 | **Database** | PostgreSQL, Neon | Cloud-hosted relational data storage |
 | **Spatial Data** | PostGIS | Geographic data support |
 | **Authentication** | Clerk | Authentication and user sessions |
-| **AI Integration** | Google Gemini, LangChain4j | Text enhancement and student matching |
+| **Voice Input** | Browser SpeechRecognition | Optional task and quote dictation |
 | **Web Hosting** | Vercel | Public website and dashboard |
 | **API Hosting** | Render | Spring Boot backend deployment |
 | **Android Builds** | Expo EAS | Standalone Android APK generation |
@@ -152,9 +152,9 @@ A shared backend powering two dedicated user experiences.
                        Java 21 / REST
                               |
            +------------------+------------------+
-           |                  |                  |
-      CLERK AUTH          NEON POSTGRES       AI SERVICES
-      Authentication      + PostGIS           Gemini / LangChain4j
+           |                  |
+      CLERK AUTH          NEON POSTGRES
+      Authentication      + PostGIS
 ```
 
 The architecture keeps shared business rules centralized while allowing both applications to offer user-specific experiences.

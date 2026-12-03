@@ -1,5 +1,6 @@
 import type { StudentCategory } from "@uniwork/api-contracts";
 import type { Coordinates } from "./google-map-picker";
+import { countWords } from "./word-limits";
 
 export type QuoteFields = { description: string; scheduledAt: string; amountLkr: string; locationAddress: string };
 export type QuoteFieldErrors = Partial<Record<keyof QuoteFields | "location", string>>;
@@ -11,6 +12,7 @@ export function prepareQuote(studentId: string, category: StudentCategory, field
   const amountLkr = Number(fields.amountLkr);
   const scheduledAt = new Date(fields.scheduledAt);
   if (!description || description.length > 2000) errors.description = "Describe the work in 1–2,000 characters.";
+  else if (countWords(description) > 200) errors.description = "Work description is limited to 200 words.";
   if (!fields.scheduledAt || Number.isNaN(scheduledAt.getTime())) errors.scheduledAt = "Choose a valid date and time.";
   if (!/^\d+(?:\.\d{1,2})?$/.test(fields.amountLkr.trim()) || !Number.isFinite(amountLkr)
       || amountLkr <= 0 || amountLkr >= 10_000_000_000) errors.amountLkr = "Enter a positive LKR amount with up to two decimal places.";

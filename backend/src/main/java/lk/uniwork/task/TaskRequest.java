@@ -12,10 +12,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
 import lk.uniwork.user.StudentCategory;
+import lk.uniwork.common.MaxWords;
 
 public record TaskRequest(
-        @NotBlank @Size(max = 120) String title,
-        @NotBlank @Size(max = 5000) String description,
+        @NotBlank @Size(max = 120) @MaxWords(value = 20, message = "Title must be 20 words or fewer.") String title,
+        @NotBlank @Size(max = 5000) @MaxWords(value = 200, message = "Description must be 200 words or fewer.") String description,
         @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal amountLkr,
         @NotNull LocalDateTime taskDateTime,
         @NotBlank @Size(max = 500) String locationAddress,

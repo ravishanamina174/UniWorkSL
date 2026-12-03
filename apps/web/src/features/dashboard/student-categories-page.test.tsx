@@ -60,4 +60,29 @@ describe('Student Categories quote flow', () => {
     expect(screen.getByText('Select a valid location on the map or use your current location.')).toBeInTheDocument();
     expect(api).not.toHaveBeenCalledWith('/api/v1/poster/direct-tasks', expect.objectContaining({ method: 'POST' }));
   });
+
+  it('keeps the quote text at 200 words and aborts voice input when the modal closes', async () => {
+    const abort = vi.fn();
+    const start = vi.fn();
+    vi.stubGlobal('SpeechRecognition', class {
+      lang = ''; continuous = false; interimResults = false;
+      onresult = null; onerror = null; onend = null;
+      start = start; stop = vi.fn(); abort = abort;
+    });
+    render(<StudentCategoriesPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Moving & Packing/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Example Student/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Send a Quote/i }));
+    const field = screen.getByRole('textbox', { name: 'Work description' });
+    const atLimit = Array.from({ length: 200 }, () => 'work').join(' ');
+    fireEvent.change(field, { target: { value: atLimit } });
+    expect(screen.getByText(/200 \/ 200 words · Limit reached/)).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: `${atLimit} extra` } });
+    expect(field).toHaveValue(atLimit);
+    expect(screen.getByText(/Work description is limited to 200 words/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start voice input for Work description' }));
+    expect(start).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to profile' }));
+    expect(abort).toHaveBeenCalledOnce();
+  });
 });

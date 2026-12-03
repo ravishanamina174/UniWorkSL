@@ -85,6 +85,21 @@
 .dashboard-root .button-primary:hover { border-color: var(--dashboard-primary-hover); background: var(--dashboard-primary-hover); opacity: 1; }
 .dashboard-root .button-secondary:hover,.dashboard-root .text-link:hover { border-color: var(--accent); color: var(--accent-strong); }
 .dashboard-root .ui-input,.dashboard-root .ui-textarea { background: var(--surface); }
+.voice-input { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.voice-input select,.voice-button { min-height: 35px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface); color: var(--foreground); font: inherit; font-size: 11px; }
+.voice-input select { max-width: 105px; padding: 0 8px; }
+.voice-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; cursor: pointer; }
+.voice-button:hover { border-color: var(--accent); color: var(--accent-strong); }
+.voice-button.listening { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 7%, var(--surface)); }
+.voice-button.listening svg { animation: voice-pulse 1.3s ease-in-out infinite; }
+.voice-button:disabled { cursor: wait; opacity: .7; }
+.voice-status { flex-basis: 100%; min-height: 15px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.voice-button.listening + .voice-status { color: var(--error); }
+.voice-input[data-state="error"] .voice-status { color: var(--error); }
+.word-count-limit { color: var(--error) !important; }
+.dashboard-root .form-field .field-error { color: var(--error); }
+@keyframes voice-pulse { 50% { opacity: .45; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .voice-button.listening svg { animation: none; } }
 .dashboard-root .form-section,.dashboard-root .dashboard-section,.dashboard-root .task-row,.dashboard-root .application-row { background: var(--surface); }
 .dashboard-root .ui-dialog { background: var(--surface); }
 .dashboard-root .status-started { border-color: color-mix(in srgb, #367b86 30%, var(--border)); background: color-mix(in srgb, #367b86 9%, var(--surface)); color: #2f6a73; }
