@@ -17,6 +17,7 @@ import { useAuthenticatedApi } from "./use-api";
 import { formatLkr, formatSriLankaDate, taskStatusLabel } from "./task-ui";
 import { TaskForm } from "./task-form";
 import { PaymentDisputePanel } from "./payment-dispute-panel";
+import { PlatformFeedback } from "./platform-feedback";
 
 const statuses: Array<TaskStatus | ""> = ["", "DRAFT", "PUBLISHED", "ACCEPTED", "STARTED", "ONGOING", "COMPLETED", "CANCELLED", "CLOSED"];
 
@@ -52,6 +53,7 @@ export function DashboardHomePage() {
   return <div className="dashboard-content-stack dashboard-home"><section className="dashboard-home-hero"><PageHeader eyebrow="TASK POSTER WORKSPACE" title="Dashboard" description="A current view of your task activity." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} /><div className="dashboard-home-hero-detail"><span className="dashboard-home-pulse" /> Your workspace at a glance <span>·</span> {summary.pendingApplications} application{summary.pendingApplications === 1 ? "" : "s"} awaiting review</div></section>
     <section className="dashboard-home-metrics" aria-label="Task summary"><div className="dashboard-home-section-heading"><div><p className="eyebrow">TASK ACTIVITY</p><h2>Overview</h2></div><span>Current totals</span></div><div className="metric-grid">{metrics.map(({ label, value, icon: Icon, tone, hint }) => <article className={`metric-panel metric-${tone}`} key={label}><div className="metric-panel-top"><span>{label}</span><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></div><strong>{value}</strong><small>{hint}</small></article>)}</div></section>
     <section className="dashboard-section dashboard-home-actions"><div className="dashboard-section-head"><div><p className="eyebrow">NEXT STEPS</p><h2>Keep work moving</h2><p>Manage tasks and review student applications from your workspace.</p></div></div><div className="quick-actions"><Link href="/dashboard/tasks"><BriefcaseBusiness size={18} /><span><strong>View posted tasks</strong><small>Open your task list</small></span><ArrowRight size={16} /></Link><Link href="/dashboard/applications"><CalendarDays size={18} /><span><strong>Review applications</strong><small>{summary.pendingApplications} pending</small></span><ArrowRight size={16} /></Link><Link href="/dashboard/student-categories"><Grid2X2 size={18} /><span><strong>Explore student categories</strong><small>Find students by skill</small></span><ArrowRight size={16} /></Link></div></section>
+    <PlatformFeedback />
   </div>;
 }
 

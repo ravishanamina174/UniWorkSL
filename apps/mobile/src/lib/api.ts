@@ -16,6 +16,7 @@ import type {
   TaskReviewInput,
   PaymentDispute,
   PaymentDisputeReason,
+  FeedbackInput,
 } from '@uniwork/api-contracts';
 import { fetch as expoFetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
@@ -82,6 +83,7 @@ export class UniWorkApi {
   }
 
   getProfile = () => this.request<StudentProfile>('/api/v1/student/profile');
+  submitFeedback = (input: FeedbackInput) => this.request<void>('/api/v1/feedback', json('POST', input));
   listNotifications = () => this.request<AppNotification[]>('/api/v1/notifications');
   pendingCriticalNotifications = () => this.request<AppNotification[]>('/api/v1/notifications/critical');
   acknowledgeNotification = (id: string) => this.request<void>(`/api/v1/notifications/${id}/acknowledge`, { method: 'POST' });

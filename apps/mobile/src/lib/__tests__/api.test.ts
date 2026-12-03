@@ -8,6 +8,17 @@ jest.mock('expo-file-system', () => ({
 }));
 
 describe('UniWorkApi', () => {
+  it('submits anonymous feedback with the Clerk token', async () => {
+    const fetcher = jest.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(null, { status: 204 }));
+    const api = new UniWorkApi('https://api.example.test', async () => 'student-token', undefined, fetcher as typeof fetch);
+    await api.submitFeedback({ areas: ['NOTIFICATIONS'], thoughts: null });
+    const [url, request] = fetcher.mock.calls[0];
+    expect(url).toBe('https://api.example.test/api/v1/feedback');
+    expect(request?.method).toBe('POST');
+    expect(new Headers(request?.headers).get('Authorization')).toBe('Bearer student-token');
+    expect(JSON.parse(String(request?.body))).toEqual({ areas: ['NOTIFICATIONS'], thoughts: null });
+  });
+
   it('sends the Clerk bearer token and JSON request body', async () => {
     const fetcher = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => new Response(JSON.stringify({ userId: 'u1' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     const api = new UniWorkApi('https://api.example.test', async () => 'test-token', undefined, fetcher as typeof fetch);

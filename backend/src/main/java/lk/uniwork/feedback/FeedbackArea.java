@@ -1,0 +1,13 @@
+package lk.uniwork.feedback;
+
+public enum FeedbackArea {
+    UI_UX_DESIGN,
+    FINDING_TASKS_STUDENTS,
+    TASK_POSTING_APPLICATIONS,
+    DIRECT_TASKS_QUOTES,
+    SAFETY_TRUST,
+    NOTIFICATIONS,
+    PERFORMANCE_BUGS,
+    NEW_FEATURE_SUGGESTIONS,
+    OTHER
+}

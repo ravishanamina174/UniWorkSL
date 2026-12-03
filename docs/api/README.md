@@ -86,6 +86,10 @@ SafeTask V1 adds Student-only `POST` and `GET /api/v1/student/tasks/{taskId}/saf
 
 Safety reports require an accepted task execution, are visible only to the reporter, and are not an emergency-response service. The API does not promise immediate human review.
 
+## Platform feedback
+
+`POST /api/v1/feedback` accepts `{ "areas": ["SAFETY_TRUST"], "thoughts": "Optional idea" }` and returns `204 No Content`. Authenticated users with an existing Student or Task Poster profile may submit an area, written feedback, or both. The nine area codes are defined in the shared API contracts. Written feedback is limited to 200 words and 4,000 characters. Empty submissions and unknown area codes are rejected. Feedback is stored with a random UUID, role, selected area codes, optional text, and timestamp only; no user identifier or request metadata is stored in the feedback table. A per-process limit allows at most five submissions per hour per authenticated user, with at least 30 seconds between submissions. This limit resets on server restart and is not shared between instances.
+
 ## Migrations and OpenAPI
 
 `classpath:db/migration` contains PostgreSQL-only core migrations through V7. V4 adds encrypted Student profiles, execution records, reviews, private safety reports, and verification-attempt audit fields. V5 constrains verification results; V6 removes the recoverable code column and retains only the HMAC and random salt; V7 adds lifecycle query indexes. The PostGIS V3 migration lives in `classpath:db/postgis` and is included by `SPRING_PROFILES_ACTIVE=postgis`; use this profile when provisioning a fresh Neon database so Flyway applies V1–V7 in order and enables the extension. MVP arrival still uses the isolated Haversine service. OpenAPI JSON is at `/v3/api-docs`, Swagger UI at `/swagger-ui/index.html` in development.

@@ -232,6 +232,19 @@ export type SafetyReport = SafetyReportInput & {
 };
 
 export type PaymentDisputeReason = "PAYMENT_NOT_RECEIVED" | "INCORRECT_PAYMENT_AMOUNT";
+export const FEEDBACK_AREAS = [
+  { value: "UI_UX_DESIGN", label: "UI/UX & Design" },
+  { value: "FINDING_TASKS_STUDENTS", label: "Finding Tasks / Students" },
+  { value: "TASK_POSTING_APPLICATIONS", label: "Task Posting & Applications" },
+  { value: "DIRECT_TASKS_QUOTES", label: "Direct Tasks & Quotes" },
+  { value: "SAFETY_TRUST", label: "Safety & Trust" },
+  { value: "NOTIFICATIONS", label: "Notifications" },
+  { value: "PERFORMANCE_BUGS", label: "Performance & Bugs" },
+  { value: "NEW_FEATURE_SUGGESTIONS", label: "New Feature Suggestions" },
+  { value: "OTHER", label: "Other" },
+] as const;
+export type FeedbackArea = (typeof FEEDBACK_AREAS)[number]["value"];
+export type FeedbackInput = { areas: FeedbackArea[]; thoughts: string | null };
 export type PaymentDispute = {
   disputeId: string;
   taskId: string;
