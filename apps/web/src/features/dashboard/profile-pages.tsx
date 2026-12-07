@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, UserRound } from "lucide-react";
-import type { TaskPosterProfile } from "@uniwork/api-contracts";
+import type { Achievement, TaskPosterProfile } from "@uniwork/api-contracts";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -27,12 +27,16 @@ function useProfile() {
 
 export function ProfileViewPage() {
   const { profile, error } = useProfile();
+  const api = useAuthenticatedApi();
+  const [achievement, setAchievement] = useState<Achievement | null>(null);
+  useEffect(() => { void api<Achievement>("/api/v1/poster/achievement").then(setAchievement).catch(() => {}); }, [api]);
   if (error) return <div className="form-alert" role="alert">{error}</div>;
   if (!profile) return <LoadingState label="Loading your profile" />;
   const maskedNic = `••••••••${profile.nic.slice(-4)}`;
   return <div className="dashboard-content-stack">
     <header className="dashboard-page-head"><div><p className="eyebrow">ACCOUNT</p><h1>Profile</h1><p>Your private Task Poster information.</p></div><ButtonLink href="/dashboard/profile/edit" variant="secondary">Edit profile <ArrowUpRight size={15} /></ButtonLink></header>
     <section className="profile-summary-panel"><span className="empty-state-icon"><UserRound size={20} /></span><div><h2>{profile.fullName}</h2><p>Task Poster</p></div></section>
+    <section className="form-section"><h2>Task achievements</h2><p><span className="achievement-badge" data-level={achievement?.achievement}>{achievement?.completedTasks ?? 0} completed tasks · {achievement?.achievement ?? "New Member"}</span></p></section>
     <section className="form-section"><div className="form-section-heading"><h2>Personal information</h2><p>Your NIC and home address are only available through this authenticated profile.</p></div>
       <dl className="profile-details"><div><dt>Full Name</dt><dd>{profile.fullName}</dd></div><div><dt>Phone Number</dt><dd>{profile.phoneNumber}</dd></div><div><dt>NIC</dt><dd>{maskedNic}</dd></div><div><dt>Gender</dt><dd>{profile.gender.replaceAll("_", " ").toLowerCase()}</dd></div><div className="profile-detail-full"><dt>Address</dt><dd>{profile.address}</dd></div></dl>
     </section>

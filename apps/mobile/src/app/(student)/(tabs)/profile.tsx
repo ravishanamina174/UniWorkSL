@@ -2,9 +2,9 @@ import { useAuth } from '@clerk/expo';
 import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { CheckCircle2, ChevronDown, UserRound } from 'lucide-react-native';
+import { Award, CheckCircle2, ChevronDown, UserRound } from 'lucide-react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { STUDENT_CATEGORIES, type Availability, type Gender, type ProfessionalLanguage, type StudentProfessionalProfile, type StudentProfile } from '@uniwork/api-contracts';
+import { STUDENT_CATEGORIES, type Achievement, type Availability, type Gender, type ProfessionalLanguage, type StudentProfessionalProfile, type StudentProfile } from '@uniwork/api-contracts';
 import { AppButton, Card, ErrorState, LoadingState, Screen, ScreenHeader, SelectOption, TextField } from '@/components/ui';
 import { useUniWorkApi } from '@/lib/use-api';
 import { IdentitySection } from '@/components/identity-section';
@@ -17,6 +17,7 @@ export default function ProfileScreen() {
   const { signOut } = useAuth();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [professional, setProfessional] = useState<StudentProfessionalProfile | null>(null);
+  const [achievement, setAchievement] = useState<Achievement | null>(null);
   const [professionalOpen, setProfessionalOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -24,7 +25,7 @@ export default function ProfileScreen() {
   const [error, setError] = useState(configError || '');
   const load = useCallback(async () => {
     if (!api) { setError(configError || 'API is not configured.'); setLoading(false); return; }
-    try { setError(''); const [base, worker] = await Promise.all([api.getProfile(), api.getProfessionalProfile()]); setProfile(base); setProfessional(worker); }
+    try { setError(''); const [base, worker, earned] = await Promise.all([api.getProfile(), api.getProfessionalProfile(), api.getAchievement()]); setProfile(base); setProfessional(worker); setAchievement(earned); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load your profile.'); }
     finally { setLoading(false); }
   }, [api, configError]);
@@ -51,6 +52,7 @@ export default function ProfileScreen() {
   }
   async function removePhoto() { if (!api || !profile?.profileImageUrl) return; try { await api.removeProfileImage(); await load(); } catch (cause) { Alert.alert('Could not remove picture', cause instanceof Error ? cause.message : 'Try again.'); } }
   return <Screen floatingTabs keyboardAware><ScreenHeader title="Your profile" subtitle="Keep your Student details up to date." />
+    <Card style={{ gap: 10 }}><Text style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>Your achievements</Text><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Award size={18} color={achievement?.achievement === 'New Member' ? theme.muted : theme.warning} /><Text style={{ color: achievement?.achievement === 'New Member' ? theme.muted : theme.warning, fontWeight: '700' }}>{achievement?.completedTasks ?? 0} completed tasks · {achievement?.achievement ?? 'New Member'}</Text></View><AppButton title="Open Task Calendar" variant="secondary" onPress={() => router.push('../calendar')} /></Card>
     <Card style={{ backgroundColor: theme.subtle, borderColor: theme.border }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}><View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{profile.profileImageUrl ? <Image source={{ uri: profile.profileImageUrl }} style={{ width: 64, height: 64 }} /> : <UserRound size={27} color={theme.accent} />}</View><View style={{ flex: 1, gap: 3 }}><Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>{profile.fullName || 'Student profile'}</Text><Text numberOfLines={1} style={{ color: theme.muted, fontSize: 12 }}>{profile.university || 'Add your university and skills'}</Text></View></View><View style={{ flexDirection: 'row', gap: 8 }}><AppButton title={profile.profileImageUrl ? 'Replace picture' : 'Add picture'} size="small" variant="secondary" onPress={() => void choosePhoto()} />{profile.profileImageUrl ? <AppButton title="Remove" size="small" variant="quiet" onPress={() => void removePhoto()} /> : null}</View>{profile.verificationStatus === 'VERIFIED' ? <View accessibilityRole="text" style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 7, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: theme.successSoft, borderWidth: 1, borderColor: theme.success }}><CheckCircle2 size={17} color={theme.success} /><Text style={{ color: theme.success, fontSize: 13, fontWeight: '700' }}>NIC Verified</Text></View> : null}</Card>
     <Card><View style={{ gap: 12 }}>{edit('fullName', 'Full name')}{edit('age', 'Age', 'numeric')}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{genders.map((item) => <SelectOption key={item.value} label={item.label} value={item.value} selected={profile.gender === item.value} onSelect={(gender) => setProfile((old) => old ? { ...old, gender } : old)} />)}</View>{edit('address', 'Address')}{edit('phoneNumber', 'Phone number', 'phone-pad')}{profile.verificationStatus === 'VERIFIED' || profile.verificationStatus === 'MANUAL_REVIEW_PENDING' ? <Text style={{ color: theme.text }}>{profile.verificationStatus === 'VERIFIED' ? 'NIC Reviewed' : 'NIC review pending'} · ••••••••{profile.nic.slice(-4)}. This number is locked.</Text> : edit('nic', 'National identity number')}{edit('university', 'University')}{edit('faculty', 'Faculty')}<View style={{ gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Choose primary category" accessibilityState={{ expanded: categoriesOpen }} onPress={() => setCategoriesOpen((open) => !open)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 5 }}><View style={{ flex: 1 }}><Text style={{ color: theme.text, fontSize: 14, fontWeight: '700' }}>Primary category</Text><Text style={{ color: theme.muted, fontSize: 12, lineHeight: 18 }}>{STUDENT_CATEGORIES.find((item) => item.value === profile.primaryCategory)?.label || 'Choose a category'} · visible to Task Posters</Text></View><ChevronDown size={19} color={theme.accent} style={{ transform: [{ rotate: categoriesOpen ? '180deg' : '0deg' }] }} /></Pressable>{categoriesOpen ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{STUDENT_CATEGORIES.map((item) => <SelectOption key={item.value} label={item.label} value={item.value} selected={profile.primaryCategory === item.value} onSelect={(value) => { setProfile((old) => old ? { ...old, primaryCategory: value } : old); setCategoriesOpen(false); }} />)}</View> : null}</View></View>
       <AppButton title="Save profile" loading={saving} onPress={() => void save()} /></Card>

@@ -17,6 +17,8 @@ import type {
   PaymentDispute,
   PaymentDisputeReason,
   FeedbackInput,
+  Achievement,
+  CalendarEvent,
 } from '@uniwork/api-contracts';
 import { fetch as expoFetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
@@ -83,6 +85,8 @@ export class UniWorkApi {
   }
 
   getProfile = () => this.request<StudentProfile>('/api/v1/student/profile');
+  getAchievement = () => this.request<Achievement>('/api/v1/student/achievement');
+  getCalendar = (year: number, month: number) => this.request<CalendarEvent[]>(`/api/v1/student/calendar?year=${year}&month=${month}`);
   submitFeedback = (input: FeedbackInput) => this.request<void>('/api/v1/feedback', json('POST', input));
   listNotifications = () => this.request<AppNotification[]>('/api/v1/notifications');
   pendingCriticalNotifications = () => this.request<AppNotification[]>('/api/v1/notifications/critical');

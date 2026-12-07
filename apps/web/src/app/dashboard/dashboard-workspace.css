@@ -234,3 +234,34 @@
 @media (prefers-reduced-motion: reduce) {
   .dashboard-root .dashboard-mobile-nav-link { transition: none; }
 }
+/* Task calendar and saved students */
+.dashboard-nav-link.nav-calendar svg,.dashboard-mobile-nav-link.nav-calendar svg { color: var(--dashboard-blue); }
+.task-calendar .dashboard-section { overflow: hidden; }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.calendar-toolbar h2 { margin: 0; font-size: 19px; }
+.calendar-toolbar > div { display: flex; gap: 6px; }
+.calendar-toolbar button { min-width: 36px; min-height: 36px; padding: 5px 10px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--foreground); cursor: pointer; }
+.calendar-loading { padding: 8px 20px; color: var(--muted); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.calendar-weekday { padding: 10px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 11px; text-align: center; }
+.calendar-day { min-height: 118px; min-width: 0; padding: 9px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.calendar-day.outside { background: color-mix(in srgb,var(--muted) 3%,var(--surface)); }
+.calendar-day > span { display: block; margin-bottom: 7px; color: var(--muted); font-size: 12px; }
+.calendar-day a { display: block; margin: 4px 0; padding: 5px 7px; overflow: hidden; border-left: 3px solid var(--border-strong); border-radius: 3px; background: var(--subtle); color: var(--foreground); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-day a[data-tone="completed"] { border-color: var(--success); }.calendar-day a[data-tone="cancelled"] { border-color: var(--error); }.calendar-day a[data-tone="ongoing"] { border-color: var(--dashboard-orange); }.calendar-day a[data-tone="direct"] { border-color: var(--dashboard-blue); }
+.saved-students-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 12px; }
+.saved-student-card { display: grid; gap: 7px; padding: 16px; border: 1px solid var(--border); background: var(--surface); }
+.saved-student-card .category-student-avatar { width: 42px; height: 42px; }
+.saved-student-card strong { font-size: 14px; }.saved-student-card small { color: var(--muted); }
+.saved-student-actions { display: flex; gap: 8px; flex-wrap: wrap; }.saved-student-actions button { padding: 6px 9px; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); cursor: pointer; }
+.achievement-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid color-mix(in srgb,var(--dashboard-orange) 40%,var(--border)); border-radius: 20px; color: var(--dashboard-orange); font-size: 11px; font-weight: 650; }
+@media(max-width:700px) { .calendar-day { min-height: 70px; padding: 4px; }.calendar-day a { font-size: 9px; padding: 3px; }.calendar-toolbar { padding: 12px; } }
+.save-student-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); font: inherit; font-size: 11px; cursor: pointer; }
+.sent-quote-card.selected { outline: 2px solid var(--dashboard-blue); outline-offset: 2px; }
+.achievement-badge[data-level="New Member"] { border-color: var(--border); color: var(--muted); }
+.achievement-badge[data-level="Starter"] { border-color: color-mix(in srgb,var(--success) 40%,var(--border)); color: var(--success); }
+.achievement-badge[data-level="Bronze"] { border-color: #a9764a; color: #a9764a; }
+.achievement-badge[data-level="Silver"] { border-color: #8d9aa9; color: #8d9aa9; }
+.achievement-badge[data-level="Gold"] { border-color: #c79b39; color: #c79b39; }
+.achievement-badge[data-level="Platinum"] { border-color: var(--dashboard-blue); color: var(--dashboard-blue); }
+.achievement-badge[data-level="Top Contributor"] { border-color: var(--dashboard-coral); color: var(--dashboard-coral); }

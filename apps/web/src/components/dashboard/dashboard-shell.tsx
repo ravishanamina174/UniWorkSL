@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { BriefcaseBusiness, ChevronRight, Grid2X2, FileText, LayoutDashboard, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, ChevronRight, Grid2X2, FileText, LayoutDashboard, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandSymbol } from "@/components/brand/brand-symbol";
 import { DashboardNotifications } from "@/components/dashboard/dashboard-notifications";
@@ -12,13 +12,14 @@ import { DashboardNotifications } from "@/components/dashboard/dashboard-notific
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, tone: "overview", exact: true },
   { href: "/dashboard/tasks", label: "Posted Tasks", icon: BriefcaseBusiness, tone: "tasks" },
+  { href: "/dashboard/calendar", label: "Task Calendar", icon: CalendarDays, tone: "calendar" },
   { href: "/dashboard/applications", label: "Applications", icon: FileText, tone: "applications" },
   { href: "/dashboard/student-categories", label: "Student Categories", icon: Grid2X2, tone: "categories" },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound, tone: "profile" },
 ];
 
 const routeLabels: Record<string, string> = {
-  dashboard: "Dashboard", tasks: "Posted Tasks", new: "Create Task", applications: "Applications", "student-categories": "Student Categories", profile: "Profile", onboarding: "Complete Profile", edit: "Edit Task",
+  dashboard: "Dashboard", tasks: "Posted Tasks", calendar: "Task Calendar", new: "Create Task", applications: "Applications", "student-categories": "Student Categories", profile: "Profile", onboarding: "Complete Profile", edit: "Edit Task",
 };
 const sidebarKey = "uniwork-poster-sidebar-collapsed";
 function subscribeSidebar(listener: () => void) {

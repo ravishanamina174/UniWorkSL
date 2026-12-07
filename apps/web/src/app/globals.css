@@ -851,3 +851,10 @@ button { color: inherit; }
 .site-header .categories-nav:has(.categories-dropdown[data-open="true"])::after { pointer-events: auto; }
 @media (min-width: 721px) and (max-width: 900px) { .site-header .categories-dropdown { position: fixed; top: calc(var(--header-height) - 1px); right: 16px; left: 16px; width: auto; padding: 16px; } .site-header .categories-nav::after { width: min(570px, calc(100vw - 32px)); height: 36px; } }
 @media (prefers-reduced-motion: reduce) { .site-header .categories-dropdown,.site-header .categories-dropdown-grid a,.site-header .categories-dropdown-card-label > svg,.site-header .categories-nav > button svg { transition: none; } }
+.achievement-badge { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--border); border-radius: 20px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.achievement-badge[data-level="Starter"] { border-color: #64a276; color: #64a276; }
+.achievement-badge[data-level="Bronze"] { border-color: #a9764a; color: #a9764a; }
+.achievement-badge[data-level="Silver"] { border-color: #8d9aa9; color: #8d9aa9; }
+.achievement-badge[data-level="Gold"] { border-color: #c79b39; color: #c79b39; }
+.achievement-badge[data-level="Platinum"] { border-color: #5b9ec9; color: #5b9ec9; }
+.achievement-badge[data-level="Top Contributor"] { border-color: #ca7978; color: #ca7978; }

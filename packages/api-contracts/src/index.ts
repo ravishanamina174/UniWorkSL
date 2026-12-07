@@ -17,6 +17,8 @@ export type HealthResponse = {
 export type Gender = "FEMALE" | "MALE" | "OTHER" | "PREFER_NOT_TO_SAY";
 export type UserRole = "TASK_POSTER" | "STUDENT";
 export type TaskStatus = "DRAFT" | "PUBLISHED" | "ACCEPTED" | "STARTED" | "CANCELLED" | "ONGOING" | "COMPLETED" | "CLOSED";
+export type Achievement = { completedTasks: number; achievement: string };
+export type CalendarEvent = { taskId: string | null; directTaskId: string | null; title: string; scheduledAt: string; locationAddress: string; status: string; direct: boolean };
 export type ApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
 
 export type PageResponse<T> = {
@@ -79,6 +81,7 @@ export type TaskApplication = {
   taskTitle: string;
   status: ApplicationStatus;
   submittedAt: string;
+  studentId: string;
   studentName: string;
   university: string;
   faculty: string;
@@ -89,6 +92,7 @@ export type PosterExecution = {
   taskId: string;
   taskTitle: string;
   taskStatus: TaskStatus;
+  studentId: string;
   studentName: string;
   university: string;
   faculty: string;

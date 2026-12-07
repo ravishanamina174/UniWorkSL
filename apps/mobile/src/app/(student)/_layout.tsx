@@ -49,6 +49,7 @@ export default function StudentLayout() {
   return <><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
     <Stack.Screen name="(tabs)" />
     <Stack.Screen name="notifications" />
+    <Stack.Screen name="calendar" />
     <Stack.Screen name="task/[taskId]" />
     <Stack.Screen name="tasks/[taskId]/start" />
     <Stack.Screen name="tasks/[taskId]/complete" />

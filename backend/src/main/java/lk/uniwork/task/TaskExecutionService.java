@@ -122,7 +122,7 @@ public class TaskExecutionService {
         Instant now = Instant.now(); String pin = execution.hasActivePin(now)
                 ? crypto.deriveFourDigitCode(context(taskId, execution.getStudent().getId()), execution.getPinSalt()) : null;
         String verification = execution.getStartedAt() != null ? "VERIFIED" : pin != null ? "PIN_PENDING" : execution.getStartRequestedAt() == null ? "NOT_REQUESTED" : "EXPIRED";
-        return new PosterExecutionResponse(taskId, execution.getTask().getTitle(), execution.getTask().getStatus().name(),
+        return new PosterExecutionResponse(taskId, execution.getTask().getTitle(), execution.getTask().getStatus().name(), execution.getStudent().getId(),
                 profile.getFullName(), profile.getUniversity(), profile.getFaculty(), verification, pin,
                 pin == null ? null : execution.getPinExpiresAt(), execution.getStartedAt(), execution.getLocationVerified(),
                 execution.getLocationResult(), execution.getLocationCheckedAt(), execution.getCompletedAt(), execution.getPaymentReceived());

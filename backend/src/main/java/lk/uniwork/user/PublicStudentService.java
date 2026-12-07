@@ -32,7 +32,8 @@ public class PublicStudentService {
     private PublicStudentProfile toPublic(UUID id) {
         var profile = profiles.findById(id).orElseThrow();
         var details = professional.findByUserId(id).orElseThrow();
-        var rating = db.queryForObject("select coalesce(avg(r.poster_rating),0), count(*) from task_reviews r join tasks t on t.task_id=r.task_id where r.student_user_id=? and t.status='COMPLETED' and (cast(? as varchar) is null or t.category=?)", (rs, n) -> new Object[]{rs.getDouble(1), rs.getLong(2)}, id, profile.getPrimaryCategory() == null ? null : profile.getPrimaryCategory().name(), profile.getPrimaryCategory() == null ? null : profile.getPrimaryCategory().name());
-        return new PublicStudentProfile(id, profile.getFullName(), details.getPrimaryLocation(), details.getProfessionalSummary(), profile.getPrimaryCategory(), (double) rating[0], (long) rating[1], verification.status(id).status().equals("VERIFIED"), imageStorage.publicUrl(profile.getProfileImageKey()));
+        var rating = db.queryForObject("select coalesce(avg(r.poster_rating),0), count(*), (select count(*) from task_executions e join tasks completed_task on completed_task.task_id=e.task_id where e.student_user_id=? and completed_task.status='COMPLETED') from task_reviews r join tasks t on t.task_id=r.task_id where r.student_user_id=? and t.status='COMPLETED' and (cast(? as varchar) is null or t.category=?)", (rs, n) -> new Object[]{rs.getDouble(1), rs.getLong(2), rs.getLong(3)}, id, id, profile.getPrimaryCategory() == null ? null : profile.getPrimaryCategory().name(), profile.getPrimaryCategory() == null ? null : profile.getPrimaryCategory().name());
+        long completed = (long) rating[2];
+        return new PublicStudentProfile(id, profile.getFullName(), details.getPrimaryLocation(), details.getProfessionalSummary(), profile.getPrimaryCategory(), (double) rating[0], (long) rating[1], verification.status(id).status().equals("VERIFIED"), imageStorage.publicUrl(profile.getProfileImageKey()), completed, StudentAchievement.level(completed));
     }
 }
