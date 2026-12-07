@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -77,9 +78,13 @@ public class WorkspaceExtrasController {
         var start = java.time.LocalDate.of(year, month, 1).atStartOfDay(java.time.ZoneId.of("Asia/Colombo")).toInstant();
         var end = java.time.LocalDate.of(year, month, 1).plusMonths(1).atStartOfDay(java.time.ZoneId.of("Asia/Colombo")).toInstant();
         String owner = poster ? "t.poster_user_id=?" : "exists(select 1 from task_applications a where a.task_id=t.task_id and a.student_user_id=? and a.status='ACCEPTED')";
-        var tasks = db.query("select t.task_id,d.direct_task_id,t.title,t.scheduled_at,t.location_address,t.status,d.direct_task_id is not null as direct from tasks t left join direct_tasks d on d.task_id=t.task_id where " + owner + " and t.scheduled_at>=? and t.scheduled_at<? order by t.scheduled_at", (rs,n) -> new CalendarEvent(rs.getObject(1,UUID.class),rs.getObject(2,UUID.class),rs.getString(3),rs.getTimestamp(4).toInstant(),rs.getString(5),rs.getString(6),rs.getBoolean(7)), userId,start,end);
+        // Keep lifecycle tasks independent from direct_tasks. Older production databases may
+        // not yet have the optional direct_tasks.task_id link, and the calendar must still load.
+        var tasks = db.query("select t.task_id,t.title,t.scheduled_at,t.location_address,t.status from tasks t where " + owner + " and t.scheduled_at>=? and t.scheduled_at<? order by t.scheduled_at", (rs,n) -> new CalendarEvent(rs.getObject(1,UUID.class),null,rs.getString(2),rs.getTimestamp(3).toInstant(),rs.getString(4),rs.getString(5),false), userId,start,end);
         String directOwner = poster ? "d.poster_user_id=?" : "d.student_user_id=?";
-        if (poster) tasks.addAll(db.query("select d.direct_task_id,d.description,d.scheduled_at,d.location_address,d.status from direct_tasks d where " + directOwner + " and d.task_id is null and d.scheduled_at>=? and d.scheduled_at<? order by d.scheduled_at", (rs,n) -> new CalendarEvent(null,rs.getObject(1,UUID.class),rs.getString(2),rs.getTimestamp(3).toInstant(),rs.getString(4),rs.getString(5),true), userId,start,end));
-        return tasks;
+        // Pending offers have not entered the task lifecycle yet. Query them directly so
+        // this endpoint works whether or not the optional lifecycle link exists.
+        tasks.addAll(db.query("select d.direct_task_id,d.description,d.scheduled_at,d.location_address,d.status from direct_tasks d where " + directOwner + " and d.status in ('SENT','COUNTEROFFERED') and d.scheduled_at>=? and d.scheduled_at<? order by d.scheduled_at", (rs,n) -> new CalendarEvent(null,rs.getObject(1,UUID.class),rs.getString(2),rs.getTimestamp(3).toInstant(),rs.getString(4),rs.getString(5),true), userId,start,end));
+        return tasks.stream().sorted(Comparator.comparing(CalendarEvent::scheduledAt)).toList();
     }
 }
