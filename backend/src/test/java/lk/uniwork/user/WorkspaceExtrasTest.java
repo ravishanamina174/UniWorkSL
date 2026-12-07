@@ -3,7 +3,11 @@ package lk.uniwork.user;
 import lk.uniwork.common.ApiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.oauth2.jwt.Jwt;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -39,6 +43,21 @@ class WorkspaceExtrasTest {
         when(identities.requireStudent("clerk-test")).thenReturn(new UniWorkUser("clerk-test",UserRole.STUDENT));
         assertThrows(ApiException.class, () -> controller.studentCalendar(jwt,2026,13));
         verifyNoInteractions(db);
+    }
+    @Test void calendarBindsColomboMonthAsJdbcTimestampsForBothRoles() {
+        var user = new UniWorkUser("clerk-test", UserRole.TASK_POSTER);
+        when(identities.requireTaskPoster("clerk-test")).thenReturn(user);
+        when(identities.requireStudent("clerk-test")).thenReturn(user);
+        when(db.query(anyString(), any(RowMapper.class), any(UUID.class), any(Timestamp.class), any(Timestamp.class)))
+                .thenAnswer(invocation -> new ArrayList<WorkspaceExtrasController.CalendarEvent>());
+
+        assertTrue(controller.posterCalendar(jwt, 2026, 12).isEmpty());
+        assertTrue(controller.studentCalendar(jwt, 2026, 12).isEmpty());
+        var from = Timestamp.from(Instant.parse("2026-11-30T18:30:00Z"));
+        var until = Timestamp.from(Instant.parse("2026-12-31T18:30:00Z"));
+        verify(db, times(4)).query(anyString(), any(RowMapper.class), eq(user.getId()), eq(from), eq(until));
+        verify(db, times(2)).query(contains("left join direct_tasks d on d.task_id=t.task_id"), any(RowMapper.class), eq(user.getId()), eq(from), eq(until));
+        verify(db, times(2)).query(contains("d.task_id is null"), any(RowMapper.class), eq(user.getId()), eq(from), eq(until));
     }
     @Test void savingRequiresDiscoverableProfileAndScopedPoster() {
         UUID student = UUID.randomUUID();
