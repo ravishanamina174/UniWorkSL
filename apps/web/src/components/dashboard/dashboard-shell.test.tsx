@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { DashboardShell } from "./dashboard-shell";
 
 const route = vi.hoisted(() => ({ pathname: "/dashboard/applications" }));
@@ -8,9 +8,31 @@ vi.mock("@clerk/nextjs", () => ({ UserButton: () => <span>Account</span> }));
 vi.mock("@/components/theme/theme-toggle", () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
 vi.mock("@/components/dashboard/dashboard-notifications", () => ({ DashboardNotifications: () => <button type="button">Notifications</button> }));
 
-afterEach(() => { cleanup(); window.localStorage.clear(); route.pathname = "/dashboard/applications"; });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.localStorage.clear(); route.pathname = "/dashboard/applications"; });
 
 describe("Task Poster navigation", () => {
+  it("ignores brief passes, previews without saving, and lets users pin the sidebar", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<DashboardShell displayName="Poster">Content</DashboardShell>);
+    const sidebar = screen.getByLabelText("Dashboard sidebar");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    fireEvent.mouseEnter(sidebar);
+    fireEvent.mouseLeave(sidebar);
+    act(() => vi.advanceTimersByTime(200));
+    expect(sidebar).toHaveAttribute("data-preview", "false");
+    fireEvent.mouseEnter(sidebar);
+    act(() => vi.advanceTimersByTime(200));
+    expect(sidebar).toHaveAttribute("data-preview", "true");
+    expect(localStorage.getItem("uniwork-poster-sidebar-collapsed")).toBe("true");
+    fireEvent.mouseLeave(sidebar);
+    expect(sidebar).toHaveAttribute("data-preview", "false");
+    fireEvent.mouseEnter(sidebar);
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    fireEvent.mouseLeave(sidebar);
+    expect(sidebar).toHaveAttribute("data-collapsed", "false");
+  });
   it("keeps all destinations in the sidebar and marks the current route", () => {
     render(<DashboardShell displayName="Poster"><p>Page content</p></DashboardShell>);
     const desktop = screen.getByRole("navigation", { name: "Dashboard navigation" });

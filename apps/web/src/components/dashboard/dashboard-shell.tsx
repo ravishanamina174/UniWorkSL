@@ -32,6 +32,14 @@ const sidebarSnapshot = () => window.localStorage.getItem(sidebarKey) === "true"
 export function DashboardShell({ children, displayName }: { children: React.ReactNode; displayName: string }) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarSnapshot, () => false);
+  const [preview, setPreview] = useState(false);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+
+  function endPreview() {
+    window.clearTimeout(hoverTimer.current);
+    setPreview(false);
+  }
   const mobileNavRef = useRef<HTMLElement>(null);
   const [cancellationCount, setCancellationCount] = useState(0);
   const lastSegment = pathname.split("/").filter(Boolean).at(-1) ?? "dashboard";
@@ -46,6 +54,7 @@ export function DashboardShell({ children, displayName }: { children: React.Reac
   }, [pathname]);
 
   function toggleSidebar() {
+    endPreview();
     window.localStorage.setItem(sidebarKey, String(!collapsed));
     window.dispatchEvent(new Event("uniwork-sidebar-change"));
   }
@@ -66,7 +75,14 @@ export function DashboardShell({ children, displayName }: { children: React.Reac
         })}
       </nav>
       <div className="dashboard-body">
-        <aside id="dashboard-sidebar" className="dashboard-sidebar" aria-label="Dashboard sidebar" data-collapsed={collapsed}>
+        <aside id="dashboard-sidebar" className="dashboard-sidebar" aria-label="Dashboard sidebar"
+          data-collapsed={collapsed} data-preview={collapsed && preview}
+          onMouseEnter={() => {
+            if (collapsed && window.matchMedia("(min-width: 721px) and (hover: hover) and (pointer: fine)").matches) {
+              hoverTimer.current = window.setTimeout(() => setPreview(true), 160);
+            }
+          }}
+          onMouseLeave={endPreview}>
           <span className="dashboard-sidebar-label">WORKSPACE</span>
           <nav aria-label="Dashboard navigation">
             {navigation.map(({ href, label, icon: Icon, tone, exact }) => {

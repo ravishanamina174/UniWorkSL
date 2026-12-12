@@ -6,7 +6,14 @@ import type { CalendarEvent } from "@uniwork/api-contracts";
 import { useAuthenticatedApi } from "./use-api";
 
 const zone = "Asia/Colombo";
-const dayKey = (value: string) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
+const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
+function dayKey(date: Date) {
+  const parts = Object.fromEntries(dateFormat.formatToParts(date).map(part => [part.type, part.value]));
+  return [parts.year, parts.month, parts.day].join("-");
+}
+
+const legend = { neutral: "Scheduled", direct: "Direct offer", ongoing: "Ongoing", completed: "Completed", cancelled: "Cancelled" };
 function tone(event: CalendarEvent) {
   if (event.status === "COMPLETED") return "completed";
   if (event.status === "CANCELLED") return "cancelled";
@@ -16,15 +23,91 @@ function tone(event: CalendarEvent) {
 }
 export function TaskCalendarPage() {
   const api = useAuthenticatedApi();
-  const [month, setMonth] = useState(() => new Date(new Date().toLocaleString("en-US", { timeZone: zone })).getMonth());
-  const [year, setYear] = useState(() => new Date(new Date().toLocaleString("en-US", { timeZone: zone })).getFullYear());
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  useEffect(() => { let alive = true; api<CalendarEvent[]>(`/api/v1/poster/calendar?year=${year}&month=${month + 1}`).then((data) => { if (alive) { setEvents(data); setError(""); } }).catch((cause) => { if (alive) setError(cause instanceof Error ? cause.message : "Calendar could not be loaded."); }).finally(() => { if (alive) setLoading(false); }); return () => { alive = false; }; }, [api, month, year]);
-  function move(offset: number) { const next = new Date(year, month + offset, 1); setYear(next.getFullYear()); setMonth(next.getMonth()); setLoading(true); }
-  const first = new Date(year, month, 1).getDay();
-  const days = new Date(year, month + 1, 0).getDate();
-  const cells = Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, index) => index - first + 1);
-  return <div className="dashboard-content-stack task-calendar"><header className="dashboard-page-head"><div><p className="eyebrow">TASK PLANNING</p><h1>Task Calendar</h1><p>Scheduled tasks and direct offers in one monthly view.</p></div></header><section className="dashboard-section"><div className="calendar-toolbar"><h2>{new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(year, month, 1))}</h2><div><button onClick={() => move(-1)} aria-label="Previous month"><ChevronLeft size={18} /></button><button onClick={() => { const now = new Date(new Date().toLocaleString("en-US", { timeZone: zone })); setYear(now.getFullYear()); setMonth(now.getMonth()); setLoading(true); }}>Today</button><button onClick={() => move(1)} aria-label="Next month"><ChevronRight size={18} /></button></div></div>{error && <p role="alert" className="form-alert">{error}</p>}{loading && <p role="status" className="calendar-loading">Loading calendar…</p>}<div className="calendar-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <strong className="calendar-weekday" key={day}>{day}</strong>)}{cells.map((day, index) => { const date = `${year}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`; const items = day >= 1 && day <= days ? events.filter((item) => dayKey(item.scheduledAt) === date) : []; return <div key={index} className={`calendar-day${day < 1 || day > days ? " outside" : ""}`}><span>{day >= 1 && day <= days ? day : ""}</span>{items.map((item) => <Link key={item.taskId ?? item.directTaskId} data-tone={tone(item)} title={`${item.title} · ${item.status}`} href={item.taskId ? `/dashboard/tasks/${item.taskId}` : `/dashboard/student-categories?quote=${item.directTaskId}#sent-quotes`}>{item.title}</Link>)}</div>; })}</div></section></div>;
+  const [today, setToday] = useState(() => dayKey(new Date()));
+  const [chosenMonth, setChosenMonth] = useState<string | null>(null);
+  const monthKey = chosenMonth ?? today.slice(0, 7);
+  const [year, month] = monthKey.split("-").map(Number);
+  const [result, setResult] = useState<{ month: string; events: CalendarEvent[]; error?: string }>();
+
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const key = dayKey(now);
+      setToday(key);
+      // Colombo midnight falls at 18:30 UTC on the preceding day.
+      timer = window.setTimeout(refresh, Date.parse(key + "T00:00:00+05:30") + 86400000 - now.getTime());
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { window.clearTimeout(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api<CalendarEvent[]>(`/api/v1/poster/calendar?year=${year}&month=${month}`)
+      .then(events => { if (active) setResult({ month: monthKey, events }); })
+      .catch(cause => {
+        if (active) setResult({ month: monthKey, events: [], error: cause instanceof Error ? cause.message : "Calendar could not be loaded." });
+      });
+    return () => { active = false; };
+  }, [api, month, year, monthKey]);
+
+  function move(offset: number) {
+    setChosenMonth(new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7));
+  }
+  const current = result?.month === monthKey ? result : undefined;
+  const byDate = new Map<string, CalendarEvent[]>();
+  for (const event of current?.events ?? []) {
+    const key = dayKey(new Date(event.scheduledAt));
+    if (!byDate.has(key)) byDate.set(key, []);
+    byDate.get(key)!.push(event);
+  }
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const first = start.getUTCDay();
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return <div className="dashboard-content-stack task-calendar">
+    <header className="dashboard-page-head"><div><p className="eyebrow">TASK PLANNING</p><h1>Task Calendar</h1>
+      <p>Scheduled tasks and direct offers in one monthly view.</p></div></header>
+    <section className="dashboard-section">
+      <div className="calendar-toolbar">
+        <h2 aria-live="polite">{start.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
+        <div>
+          <button disabled={monthKey === "2000-01"} onClick={() => move(-1)} aria-label="Previous month"><ChevronLeft size={18} /></button>
+          <button onClick={() => { setToday(dayKey(new Date())); setChosenMonth(null); }}>Today</button>
+          <button disabled={monthKey === "2100-12"} onClick={() => move(1)} aria-label="Next month"><ChevronRight size={18} /></button>
+        </div>
+      </div>
+      <div className="calendar-legend">{Object.entries(legend).map(([key, label]) =>
+        <span key={key} data-tone={key}>{label}</span>)}<small>Sri Lanka time</small></div>
+      {current?.error && <p role="alert" className="form-alert">{current.error}</p>}
+      {!current && <p role="status" className="calendar-loading">Loading calendar…</p>}
+      {current && !current.error && !current.events.length && <p className="calendar-loading">No tasks scheduled this month.</p>}
+      <div className="calendar-grid">
+        {weekdays.map(day => <strong className="calendar-weekday" key={day}>{day}</strong>)}
+        {Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, index) => {
+          const day = index - first + 1;
+          if (day < 1 || day > days) return <div key={index} className="calendar-day outside" />;
+          const date = monthKey + "-" + String(day).padStart(2, "0");
+          const items = byDate.get(date) ?? [];
+          const isToday = date === today;
+          return <div key={date} className={`calendar-day${isToday ? " today" : ""}${items.length ? "" : " empty"}`}>
+            <time dateTime={date} aria-current={isToday ? "date" : undefined}>
+              <b>{day}</b><span>{weekdays[index % 7]}</span>{isToday && <em>Today</em>}
+            </time>
+            {items.map(item => {
+              const time = timeFormat.format(new Date(item.scheduledAt));
+              return <Link key={item.taskId ?? item.directTaskId} data-tone={tone(item)}
+                title={`${item.title} · ${time} · ${item.status}`}
+                href={item.taskId ? `/dashboard/tasks/${item.taskId}` : `/dashboard/student-categories?quote=${item.directTaskId}#sent-quotes`}>
+                <small aria-hidden="true">{time}</small><span>{item.title}</span>
+              </Link>;
+            })}
+          </div>;
+        })}
+      </div>
+    </section>
+  </div>;
 }
