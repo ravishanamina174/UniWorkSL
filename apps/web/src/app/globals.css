@@ -315,9 +315,18 @@ button { color: inherit; }
 .dashboard-config-panel code { padding: 2px 4px; border: 1px solid var(--border); background: var(--surface); font-family: var(--font-geist-mono), monospace; font-size: 11px; }
 .dashboard-config-panel .button { margin-top: 8px; }
 .dashboard-placeholder { padding: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; }
-.sign-in-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: var(--surface); }
-.sign-in-panel { width: min(460px, 100%); }
-.sign-in-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; color: var(--muted-strong); font-size: 12px; }
+.sign-in-page { display: grid; min-height: 100svh; place-items: center; padding: 32px 20px; background: var(--background); }
+.sign-in-panel { display: grid; justify-items: center; width: min(440px, 100%); padding: clamp(26px, 5vw, 42px); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.sign-in-brand { margin-bottom: 32px; font-size: 21px; }
+.sign-in-brand .brand-mark { width: 38px; height: 38px; }
+.sign-in-intro { width: 100%; text-align: center; }
+.sign-in-intro .eyebrow { margin: 0 0 9px; }
+.sign-in-intro h1 { margin: 0; font-size: clamp(27px, 5vw, 34px); line-height: 1.1; letter-spacing: -.055em; }
+.sign-in-intro > p:last-child { margin: 12px 0 0; color: var(--muted-strong); font-size: 13px; line-height: 1.6; }
+.sign-in-clerk { width: 100%; min-width: 0; margin-top: 26px; }
+.sign-in-back { display: inline-flex; align-items: center; gap: 7px; margin-top: 25px; color: var(--muted-strong); font-size: 12px; }
+.sign-in-back:hover { color: var(--foreground); }
+@media (max-width: 480px) { .sign-in-page { padding: 16px; }.sign-in-panel { padding: 26px 20px; }.sign-in-brand { margin-bottom: 26px; } }
 .sign-in-brand-mark { width: 25px; height: 25px; color: var(--foreground); }
 .dashboard-loading { display: flex; min-height: 50vh; align-items: center; justify-content: center; }
 .ui-dialog { width: min(520px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 40px); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-medium); background: var(--background); color: var(--foreground); }

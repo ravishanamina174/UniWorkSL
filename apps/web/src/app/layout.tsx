@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <body className={`${GeistSans.variable} ${GeistMono.variable}`}>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        {hasClerkConfiguration() ? <ClerkProvider appearance={{ variables: {
+        {hasClerkConfiguration() ? <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={{ variables: {
           borderRadius: "4px",
           colorBackground: "var(--surface-raised)",
           colorBorder: "var(--border)",

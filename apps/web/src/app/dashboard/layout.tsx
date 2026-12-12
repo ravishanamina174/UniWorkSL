@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   if (!hasClerkConfiguration()) return <DashboardConfigurationRequired />;
 
-  await auth.protect();
+  await auth.protect({ unauthenticatedUrl: "/sign-in" });
 
   const user = await currentUser();
   if (!user) return <DashboardConfigurationRequired />;
