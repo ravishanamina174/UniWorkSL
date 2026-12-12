@@ -25,6 +25,7 @@ export function TaskCalendarPage() {
   const api = useAuthenticatedApi();
   const [today, setToday] = useState(() => dayKey(new Date()));
   const [chosenMonth, setChosenMonth] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const monthKey = chosenMonth ?? today.slice(0, 7);
   const [year, month] = monthKey.split("-").map(Number);
   const [result, setResult] = useState<{ month: string; events: CalendarEvent[]; error?: string }>();
@@ -55,6 +56,7 @@ export function TaskCalendarPage() {
   }, [api, month, year, monthKey]);
 
   function move(offset: number) {
+    setSelectedDay(null);
     setChosenMonth(new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7));
   }
   const current = result?.month === monthKey ? result : undefined;
@@ -68,6 +70,7 @@ export function TaskCalendarPage() {
   const first = start.getUTCDay();
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const focusDate = selectedDay ?? (today.startsWith(monthKey) ? today : [...byDate.keys()].sort()[0] ?? monthKey + "-01");
   return <div className="dashboard-content-stack task-calendar">
     <header className="dashboard-page-head"><div><p className="eyebrow">TASK PLANNING</p><h1>Task Calendar</h1>
       <p>Scheduled tasks and direct offers in one monthly view.</p></div></header>
@@ -76,7 +79,7 @@ export function TaskCalendarPage() {
         <h2 aria-live="polite">{start.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
         <div>
           <button disabled={monthKey === "2000-01"} onClick={() => move(-1)} aria-label="Previous month"><ChevronLeft size={18} /></button>
-          <button onClick={() => { setToday(dayKey(new Date())); setChosenMonth(null); }}>Today</button>
+          <button onClick={() => { setToday(dayKey(new Date())); setChosenMonth(null); setSelectedDay(null); }}>Today</button>
           <button disabled={monthKey === "2100-12"} onClick={() => move(1)} aria-label="Next month"><ChevronRight size={18} /></button>
         </div>
       </div>
@@ -85,6 +88,18 @@ export function TaskCalendarPage() {
       {current?.error && <p role="alert" className="form-alert">{current.error}</p>}
       {!current && <p role="status" className="calendar-loading">Loading calendar…</p>}
       {current && !current.error && !current.events.length && <p className="calendar-loading">No tasks scheduled this month.</p>}
+      <div className="month-picker" role="group" aria-label="Select a day">
+        {weekdays.map(day => <span key={day}>{day}</span>)}
+        {Array.from({ length: days }, (_, i) => {
+          const date = monthKey + "-" + String(i + 1).padStart(2, "0");
+          const events = byDate.get(date) ?? [];
+          return <button key={date} style={i === 0 ? { gridColumnStart: first + 1 } : undefined}
+            aria-label={`${date}, ${events.length} tasks${date === today ? ", today" : ""}`}
+            aria-pressed={date === focusDate} data-today={date === today} onClick={() => setSelectedDay(date)}>
+            {i + 1}<span>{[...new Set(events.map(tone))].map(color => <i key={color} data-tone={color} />)}</span>
+          </button>;
+        })}
+      </div>
       <div className="calendar-grid">
         {weekdays.map(day => <strong className="calendar-weekday" key={day}>{day}</strong>)}
         {Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, index) => {
@@ -93,10 +108,12 @@ export function TaskCalendarPage() {
           const date = monthKey + "-" + String(day).padStart(2, "0");
           const items = byDate.get(date) ?? [];
           const isToday = date === today;
-          return <div key={date} className={`calendar-day${isToday ? " today" : ""}${items.length ? "" : " empty"}`}>
+          return <div key={date} data-selected={date === focusDate} className={`calendar-day${isToday ? " today" : ""}${items.length ? "" : " empty"}`}>
             <time dateTime={date} aria-current={isToday ? "date" : undefined}>
               <b>{day}</b><span>{weekdays[index % 7]}</span>{isToday && <em>Today</em>}
             </time>
+            {current && !current.error && current.events.length > 0 && !items.length && date === focusDate &&
+              <p className="day-empty">No tasks scheduled for this day.</p>}
             {items.map(item => {
               const time = timeFormat.format(new Date(item.scheduledAt));
               return <Link key={item.taskId ?? item.directTaskId} data-tone={tone(item)}

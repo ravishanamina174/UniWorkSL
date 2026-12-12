@@ -58,37 +58,88 @@ export function DashboardHomePage() {
   </div>;
 }
 
+function TaskGroup({ title, tasks, history = false }: { title: string; tasks: Task[]; history?: boolean }) {
+  const [limit, setLimit] = useState(10);
+  return <section className={history ? "work-group work-history" : "work-group"} aria-label={title}>
+    <h2>{title} <span>{tasks.length}</span></h2>
+    {!tasks.length && <p className="work-empty">No ongoing or upcoming tasks.</p>}
+    {tasks.slice(0, limit).map(task => <Link key={task.taskId} className="work-entry" href={`/dashboard/tasks/${task.taskId}`}>
+      <div className="work-copy">
+        <div className="work-title"><strong>{task.title}</strong><TaskStatusBadge status={task.status} /></div>
+        <div className="work-meta">
+          <span><CalendarDays size={14} />{formatSriLankaDate(task.taskDateTime)}</span>
+          <span><MapPin size={14} />{task.locationAddress}</span>
+        </div>
+        {!history && task.requiredSkills.length > 0 && <div className="skill-list">{task.requiredSkills.map(skill => <Badge key={skill}>{skill}</Badge>)}</div>}
+      </div>
+      <b>{formatLkr(task.amountLkr)}</b><ArrowRight size={17} />
+    </Link>)}
+    {tasks.length > limit && <Button variant="secondary" onClick={() => setLimit(limit + 10)}>Show more ({tasks.length - limit})</Button>}
+  </section>;
+}
+
+function scheduledTime(task: Task) {
+  const value = task.taskDateTime;
+  return Date.parse(/[zZ]|[+-][0-9]{2}:[0-9]{2}$/.test(value) ? value : value + "+05:30");
+}
+
 export function PostedTasksPage() {
   const api = useAuthenticatedApi();
-  const [result, setResult] = useState<PageResponse<Task> | null>(null);
+  const [result, setResult] = useState<{ tasks: Task[]; now: number } | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [status, setStatus] = useState<TaskStatus | "">("");
-  const [history, setHistory] = useState(false);
-  const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") setAttempt((value) => value + 1); }, 30000);
-    const params = new URLSearchParams({ page: String(page), size: "10" });
-    if (appliedSearch) params.set("search", appliedSearch);
-    if (status) params.set("status", status);
-    params.set("history", String(history));
-    void api<PageResponse<Task>>(`/api/v1/poster/tasks?${params}`).then((data) => {
-      if (active) { setResult(data); setError(""); }
-    }).catch((cause) => {
-      if (active) setError(cause instanceof Error ? cause.message : "Tasks could not be loaded.");
-    });
-    return () => { active = false; window.clearInterval(timer); };
-  }, [api, appliedSearch, status, history, page, attempt]);
-  return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK MANAGEMENT" title="Posted Tasks" description="Search and manage the tasks you have created." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} />
-    <div className="form-actions"><Button type="button" variant={history ? "secondary" : undefined} onClick={() => { setHistory(false); setStatus(""); setPage(0); }}>Active Tasks {!history && result ? `(${result.totalElements})` : ""}</Button><Button type="button" variant={history ? undefined : "secondary"} onClick={() => { setHistory(true); setStatus(""); setPage(0); }}>Completed &amp; Cancelled {history && result ? `(${result.totalElements})` : ""}</Button></div>
-    <form className="task-filter-bar" onSubmit={(event) => { event.preventDefault(); setPage(0); setAppliedSearch(search.trim()); }}><label className="search-field"><span className="sr-only">Search tasks</span><Search size={16} aria-hidden="true" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your tasks" /></label><label className="filter-field"><span className="sr-only">Filter by status</span><select className="ui-input" value={status} onChange={(event) => { setStatus(event.target.value as TaskStatus | ""); setPage(0); }}><option value="">All {history ? "history" : "active tasks"}</option>{(history ? ["COMPLETED", "CANCELLED", "CLOSED"] : ["DRAFT", "PUBLISHED", "ACCEPTED", "STARTED", "ONGOING"]).map((value) => <option key={value} value={value}>{taskStatusLabel(value as TaskStatus)}</option>)}</select></label><Button type="submit" variant="secondary">Search</Button></form>
-    {error ? <div className="form-alert" role="alert">{error} <button className="text-button" type="button" onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</button></div> : null}
-    {!result && !error ? <LoadingState label="Loading posted tasks" /> : null}
-    {result && result.content.length === 0 ? <EmptyState icon={<BriefcaseBusiness size={20} />} title={history ? "No completed or cancelled tasks" : "No active tasks"} description={appliedSearch || status ? "Try changing your search or filters." : history ? "Finished task records will appear here." : "Tasks you create will appear here."} action={!history ? <ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink> : undefined} /> : null}
-    {result && result.content.length > 0 ? <><div className="task-list" aria-label="Posted tasks">{result.content.map((task) => <article className="task-row" key={task.taskId}><div className="task-row-main"><div className="task-row-heading"><Link href={`/dashboard/tasks/${task.taskId}`}><h2>{task.title}</h2></Link><TaskStatusBadge status={task.status} /></div><p className="task-row-meta"><span>{formatLkr(task.amountLkr)}</span><span><CalendarDays size={14} /> {formatSriLankaDate(task.taskDateTime)}</span><span><MapPin size={14} /> {task.locationAddress}</span></p><div className="skill-list">{task.requiredSkills.map((skill) => <Badge key={skill}>{skill}</Badge>)}</div></div><Link className="task-row-link" href={`/dashboard/tasks/${task.taskId}`} aria-label={`View ${task.title}`}><ArrowRight size={17} /></Link></article>)}</div><div className="pagination-bar"><span>{result.totalElements} task{result.totalElements === 1 ? "" : "s"}</span><div><Button variant="secondary" type="button" disabled={page <= 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</Button><span>Page {result.page + 1} of {Math.max(result.totalPages, 1)}</span><Button variant="secondary" type="button" disabled={page + 1 >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div></div></> : null}
+    let timer: number;
+    async function refresh() {
+      try {
+        // The default endpoint mixes history and active tasks in creation order.
+        const tasks = new Map<string, Task>();
+        const params = new URLSearchParams({ size: "50" });
+        if (appliedSearch) params.set("search", appliedSearch);
+        if (status) params.set("status", status);
+        for (let page = 0; active; page++) {
+          params.set("page", String(page));
+          const data = await api<PageResponse<Task>>(`/api/v1/poster/tasks?${params}`);
+          for (const task of data.content) tasks.set(task.taskId, task);
+          if (!(page + 1 < data.totalPages) || !data.content.length) break;
+        }
+        if (active) { setResult({ tasks: [...tasks.values()], now: Date.now() }); setError(""); }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Tasks could not be loaded.");
+      }
+    }
+    async function poll(initial = false) {
+      if (initial || document.visibilityState === "visible") await refresh();
+      if (active) timer = window.setTimeout(poll, 30000);
+    }
+    void poll(true);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [api, appliedSearch, status, attempt]);
+
+  const live: Task[] = [], upcoming: Task[] = [], earlier: Task[] = [], drafts: Task[] = [], history: Task[] = [];
+  if (result) for (const task of result.tasks) {
+    if (["COMPLETED", "CANCELLED", "CLOSED"].includes(task.status)) history.push(task);
+    else if (task.status === "DRAFT") drafts.push(task);
+    else if (["STARTED", "ONGOING"].includes(task.status)) live.push(task);
+    else if (scheduledTime(task) >= result.now) upcoming.push(task);
+    else earlier.push(task);
+  }
+  const chronological = (a: Task, b: Task) => scheduledTime(a) - scheduledTime(b);
+  const schedule = [...live.sort(chronological), ...upcoming.sort(chronological)];
+  return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK MANAGEMENT" title="Posted Tasks" description="Your schedule and task history in Sri Lanka time." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} />
+    <form className="task-filter-bar" onSubmit={(event) => { event.preventDefault();  if (search.trim() !== appliedSearch) setResult(null); setAppliedSearch(search.trim()); }}><label className="search-field"><span className="sr-only">Search tasks</span><Search size={16} aria-hidden="true" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your tasks" /></label><label className="filter-field"><span className="sr-only">Filter by status</span><select className="ui-input" value={status} onChange={(event) => { setResult(null); setStatus(event.target.value as TaskStatus | "");  }}><option value="">All statuses</option>{statuses.filter(Boolean).map((value) => <option key={value} value={value}>{taskStatusLabel(value as TaskStatus)}</option>)}</select></label><Button type="submit" variant="secondary">Search</Button></form>
+    {error && <div className="form-alert" role="alert">{error} <button className="text-button" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>}
+    {!result && !error && <LoadingState label="Loading posted tasks" />}
+    {result && (result.tasks.length || (!status && !appliedSearch) ? <>
+      {(schedule.length > 0 || (!status && !appliedSearch)) && <TaskGroup title="Ongoing & upcoming" tasks={schedule} />}
+      {!!earlier.length && <TaskGroup title="Past scheduled time" tasks={earlier.sort(chronological).reverse()} />}
+      {!!drafts.length && <TaskGroup title="Drafts" tasks={drafts} />}
+      {!!history.length && <TaskGroup title="Task history" history tasks={history.sort(chronological).reverse()} />}
+    </> : <EmptyState icon={<BriefcaseBusiness size={20} />} title="No matching tasks" description="Try changing your search or filters." />)}
   </div>;
 }
 

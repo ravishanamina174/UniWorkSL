@@ -17,6 +17,7 @@ beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
   let sent = false;
   api.mockImplementation(async (path: string, options?: RequestInit) => {
+    if (path === '/api/v1/poster/saved-students') return [];
     if (path === '/api/v1/poster/direct-tasks' && options?.method === 'POST') { sent = true; return offer; }
     if (path === '/api/v1/poster/direct-tasks') return sent ? [offer] : [];
     if (path === '/api/v1/public/categories/MOVING_PACKING/students') return [student];
@@ -26,6 +27,23 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); api.mockReset(); });
 
 describe('Student Categories quote flow', () => {
+  it('opens the linked quote and keeps saved profiles separate from browsing', async () => {
+    window.history.replaceState(null, '', '?quote=offer-id#sent-quotes');
+    try {
+      api.mockImplementation(async path => path.endsWith('/direct-tasks') ? [offer] : [student]);
+      render(<StudentCategoriesPage />);
+      const quote = await screen.findByText(offer.description);
+      await waitFor(() => expect(quote.closest('article')).toHaveClass('selected'));
+      fireEvent.click(screen.getByRole('button', { name: /Saved 1/ }));
+      expect(screen.getByText(student.name)).toBeInTheDocument();
+      expect(quote).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+      expect(screen.queryByText(student.name)).toBeNull();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('scrolls to the selected category and shows students', async () => {
     render(<StudentCategoriesPage />);
     fireEvent.click(screen.getByRole('button', { name: /Moving & Packing/i }));

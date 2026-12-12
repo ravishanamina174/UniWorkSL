@@ -42,4 +42,14 @@ it("groups same-day events in Colombo and keeps status tones and both destinatio
   expect(links[0]).toHaveAttribute("href", "/dashboard/tasks/COMPLETED");
   expect(links[3]).toHaveAttribute("href", "/dashboard/student-categories?quote=SENT#sent-quotes");
   expect(links[0].closest(".calendar-day")?.querySelectorAll("a")).toHaveLength(4);
+  const picker = screen.getByRole("group", { name: "Select a day" });
+  expect(picker.querySelectorAll("button")).toHaveLength(31);
+  const first = screen.getByRole("button", { name: "2026-12-01, 4 tasks, today" });
+  expect(first.querySelectorAll("i")).toHaveLength(4);
+  fireEvent.click(screen.getByRole("button", { name: "2026-12-02, 0 tasks" }));
+  expect(first).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByText("No tasks scheduled for this day.").closest(".calendar-day")).toHaveAttribute("data-selected", "true");
+  fireEvent.click(screen.getByRole("button", { name: "Today" }));
+  expect(first).toHaveAttribute("aria-pressed", "true");
+  expect(links[0].closest(".calendar-day")).toHaveAttribute("data-selected", "true");
 });
