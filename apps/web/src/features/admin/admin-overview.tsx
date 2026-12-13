@@ -20,16 +20,22 @@ function Distribution({ label, count, total, tone }: { label: string; count: num
   </div>;
 }
 
+export function AdminPriority({ count }: { count: number }) {
+  return <div className="admin-review-summary" data-pending={count > 0}>
+    <span>{count ? `${count} ${count === 1 ? "case" : "cases"} requiring review` : "No cases require review right now"}</span>
+    <Link href="/admin/cases">Review investigations <ArrowRight size={16} aria-hidden="true" /></Link>
+  </div>;
+}
+
 export function AdminOverview({ overview }: { overview: Overview }) {
-  const attention = overview.casesRequiringReview;
   const paymentTotal = overview.openPaymentDisputes + overview.resolvedDisputes;
   return <>
-    <section className="admin-priority" aria-label="Operations priority">
-      <div><span className="admin-priority-kicker"><span className="admin-priority-dot" /> CURRENT PRIORITY</span><h2>{attention ? `${attention} cases requiring review` : "No cases require review right now"}</h2><p>Review active cases and keep a clear record of each decision.</p></div>
-      <Link href="/admin/cases">Review investigations <ArrowRight size={16} aria-hidden="true" /></Link>
-    </section>
     <section className="admin-overview-section" aria-labelledby="admin-metrics-title"><div className="admin-section-heading"><div><p>PLATFORM HEALTH</p><h2 id="admin-metrics-title">Operations at a glance</h2></div><span>Current platform totals</span></div>
-      <div className="admin-metrics">{metrics.map(({ key, label, hint, href, icon: Icon, tone }) => <Link href={href} key={key} className={`admin-metric tone-${tone}`} aria-label={`${label}: ${overview[key]}. ${hint}`}><div className="admin-metric-top"><span className="admin-metric-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span><ArrowRight size={16} aria-hidden="true" /></div><div><strong>{overview[key].toLocaleString("en-LK")}</strong><span className="admin-metric-label">{label}</span><small>{hint}</small></div></Link>)}</div>
+      <div className="admin-metrics">{metrics.map(({ key, label, hint, href, icon: Icon, tone }) => <Link href={href} key={key} className={`admin-metric tone-${tone}`} aria-label={`${label}: ${overview[key]}. ${hint}`}>
+        <div className="admin-metric-top"><span className="admin-metric-label">{label}</span><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></div>
+        <strong>{overview[key].toLocaleString("en-LK")}</strong>
+        <div className="admin-metric-foot"><small>{hint}</small><ArrowRight size={15} aria-hidden="true" /></div>
+      </Link>)}</div>
     </section>
     <section className="admin-overview-section" aria-labelledby="admin-activity-title"><div className="admin-section-heading"><div><p>WORKLOAD DISTRIBUTION</p><h2 id="admin-activity-title">Activity and resolution</h2></div></div>
       <div className="admin-charts"><article><div className="admin-chart-head"><span className="tone-blue"><BriefcaseBusiness size={19} /></span><div><h3>Task activity</h3><p>Ongoing task status</p></div><Link href="/admin/tasks" aria-label="View active tasks"><ArrowRight size={17} /></Link></div><Distribution label="Started" count={overview.startedTasks} total={overview.ongoingTasks} tone="blue" /><Distribution label="Ongoing" count={overview.otherOngoingTasks} total={overview.ongoingTasks} tone="green" /></article>

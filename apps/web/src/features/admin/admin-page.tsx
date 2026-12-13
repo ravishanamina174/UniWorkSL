@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type { PageResponse } from "@uniwork/api-contracts";
 import { useAuthenticatedApi } from "@/features/dashboard/use-api";
 import { AdminTaskMap, type MapTask } from "./admin-map";
-import { AdminOverview, type Overview } from "./admin-overview";
+import { AdminOverview, AdminPriority, type Overview } from "./admin-overview";
 
 type Section = "dashboard" | "tasks" | "watchlist" | "disputes" | "cases" | "audit-logs";
 type ActiveTask = MapTask & { startedAt: string; posterName: string; posterUserId: string; studentName: string; studentUserId: string; safeTaskStatus: string };
@@ -20,7 +20,7 @@ type Detail = { item: Watch | Dispute | Case; notes: Note[]; signals?: { sourceI
 type Row = ActiveTask | Watch | Dispute | Case | Audit;
 
 const sections: Record<Section, { eyebrow: string; title: string; description: string; path: string }> = {
-  dashboard: { eyebrow: "OPERATIONS AT A GLANCE", title: "Safety overview", description: "A live view of task activity and cases requiring attention.", path: "/overview" },
+  dashboard: { eyebrow: "SAFETY WORKSPACE", title: "Safety overview", description: "A live view of task activity and cases requiring attention.", path: "/overview" },
   tasks: { eyebrow: "ACTIVE TASK MONITORING", title: "Ongoing tasks", description: "Agreed task locations and operational status. Student live location is never displayed here.", path: "/tasks" },
   watchlist: { eyebrow: "REVIEW SIGNALS", title: "Safety watchlist", description: "Low ratings and repeated serious reports prompt a review, not a finding of misconduct.", path: "/watchlist" },
   disputes: { eyebrow: "DIRECT PAYMENT CASES", title: "Payment disputes", description: "Record statements and reasoned outcomes. UniWork does not verify or process direct payments.", path: "/disputes" },
@@ -122,18 +122,23 @@ export function AdminPage({ section }: { section: Section }) {
   const caseType = section === "watchlist" ? "WATCHLIST" : section === "disputes" ? "DISPUTE" : "SAFETY_REPORT";
   const statuses = section === "tasks" ? ["STARTED", "ONGOING"] : section === "watchlist" ? ["FLAGGED_FOR_REVIEW", "UNDER_INVESTIGATION", "RESOLVED", "DISMISSED"] : section === "disputes" ? ["OPEN", "AWAITING_POSTER_RESPONSE", "UNDER_REVIEW", "RESOLVED", "INSUFFICIENT_EVIDENCE"] : ["OPEN", "UNDER_REVIEW", "RESOLVED", "CLOSED"];
 
-  return <div className="admin-page"><Heading section={section} />{error && <div className="admin-error" role="alert">{error} <button onClick={() => setRefresh((value) => value + 1)}>Retry</button></div>}
+  return <div className="admin-page">
+    {section === "dashboard" ? <div className="admin-overview-hero">
+      <Heading section={section} />
+      {overview && <AdminPriority count={overview.casesRequiringReview} />}
+    </div> : <Heading section={section} />}
+    {error && <div className="admin-error" role="alert">{error} <button onClick={() => setRefresh((value) => value + 1)}>Retry</button></div>}
     {section === "dashboard" && (overview ? <AdminOverview overview={overview} /> : !error && <div className="admin-loading" role="status">Loading platform metrics…</div>)}
-    {section !== "dashboard" && <><form className="admin-filters" onSubmit={(event) => { event.preventDefault(); setPage(0); setAppliedSearch(search.trim()); }}><div className="admin-filter-heading"><strong>Find records</strong><span>Refine the current workspace</span></div>
-      {section === "tasks" && <label><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Task, poster or student" aria-label="Search tasks" /></label>}
+    {section !== "dashboard" && <><form className="admin-filters" onSubmit={(event) => { event.preventDefault(); setPage(0); setAppliedSearch(search.trim()); }}>
+      {section === "tasks" && <label className="admin-task-search"><Search size={16} aria-hidden="true" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Task, poster or student" aria-label="Search tasks" /></label>}
       {section !== "audit-logs" && <select aria-label="Filter by status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }}><option value="">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{labels(value)}</option>)}</select>}
-      {section === "tasks" && <input aria-label="Started after" type="date" value={startedAfter} onChange={(event) => { setStartedAfter(event.target.value); setPage(0); }} />}
+      {section === "tasks" && <label className="admin-start-filter">Started after<input aria-label="Started after" type="date" value={startedAfter} onChange={(event) => { setStartedAfter(event.target.value); setPage(0); }} /></label>}
       <select aria-label="Sort current page" value={sortDirection} onChange={(event) => setSortDirection(event.target.value as "newest" | "oldest")}><option value="newest">Newest on this page</option><option value="oldest">Oldest on this page</option></select>
       {section === "tasks" && <button type="submit">Search</button>}
       {(status || appliedSearch || startedAfter) && <button type="button" className="admin-filter-clear" onClick={() => { setStatus(""); setSearch(""); setAppliedSearch(""); setStartedAfter(""); setPage(0); }}>Clear filters</button>}
     </form>
     {section === "tasks" && <div className="admin-map-panel"><div><h2>Agreed task locations</h2><p>Only the location set for each task is shown. No student live GPS is accessed.</p></div><AdminTaskMap tasks={activeTasks} /></div>}
-    <section className="admin-records" aria-label={`${sections[section].title} records`}><div className="admin-records-head"><div><p className="admin-section-kicker">CASE REGISTER</p><h2>{section === "tasks" ? "Task register" : sections[section].title}</h2></div><span>{result ? `${result.totalElements} records` : "Loading…"}</span></div>
+    <section className="admin-records" aria-label={`${sections[section].title} records`}><div className="admin-records-head"><div><p className="admin-section-kicker">CASE REGISTER</p><h2>{section === "tasks" ? "Task register" : sections[section].title}</h2></div><span>{result ? `${result.totalElements} ${result.totalElements === 1 ? "record" : "records"}` : "Loading…"}</span></div>
       {!result && !error ? <div className="admin-loading" role="status">Loading records…</div> : records.length === 0 ? <Empty>{section === "tasks" ? "No ongoing tasks match these filters." : "New records will appear as activity is reported."}</Empty> : <RecordTable section={section} records={displayRecords} onSelect={(id) => { setSelected(id); setDetail(null); }} />}
       {result && result.totalPages > 1 && <div className="admin-pagination"><span>{result.totalElements} total · Page {page + 1} of {result.totalPages}</span><div><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button><button disabled={page + 1 >= result.totalPages} onClick={() => setPage(page + 1)}>Next</button></div></div>}
     </section></>}
