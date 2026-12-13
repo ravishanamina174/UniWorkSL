@@ -392,8 +392,8 @@
 .admin-collapsed .admin-sidebar { padding-inline: 10px; }
 .admin-collapsed .admin-nav-label,.admin-collapsed .admin-nav-text,.admin-collapsed .admin-sidebar-note,.admin-collapsed .admin-collapse-control > span { display: none; }
 .admin-collapsed .admin-sidebar nav { margin-top: 17px; }
-.admin-collapsed .admin-nav-link { justify-content: flex-start; padding: 0 0 17px; }
-.admin-collapsed .admin-collapse-control { justify-content: flex-start; width: 100%; margin-inline: 0; padding: 0 0 16px; }
+.admin-collapsed .admin-nav-link { justify-content: flex-start; padding: 0 0 0 17px; }
+.admin-collapsed .admin-collapse-control { justify-content: flex-start; width: 100%; margin-inline: 0; padding: 0 0 0 16px; }
 .admin-collapse-control svg { flex: none; }
 @media (min-width: 721px) {
   .admin-collapsed .admin-sidebar {
