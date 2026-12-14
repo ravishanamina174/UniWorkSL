@@ -26,6 +26,8 @@ public class TaskApplicationController {
 
     public TaskApplicationController(TaskService service, TaskApplicationService applicationService) { this.service = service; this.applicationService = applicationService; }
 
+    @GetMapping("/{applicationId}")
+    public TaskApplicationResponse get(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID applicationId) {return applicationService.getPosterApplication(jwt.getSubject(),applicationId);}
     @GetMapping
     public PageResponse<TaskApplicationResponse> list(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size, @RequestParam(defaultValue="true") boolean pendingOnly) {

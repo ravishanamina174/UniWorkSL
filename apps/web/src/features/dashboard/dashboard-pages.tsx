@@ -16,6 +16,9 @@ import { ApiRequestError } from "@/services/api-client";
 import { useAuthenticatedApi } from "./use-api";
 import { formatLkr, formatSriLankaDate, taskStatusLabel } from "./task-ui";
 import { TaskForm } from "./task-form";
+import { CommitmentPanel } from "./commitment-panel";
+import { WithdrawnApplication } from "./withdrawn-application";
+import { RepublishTask } from "./republish-task";
 import { PaymentDisputePanel } from "./payment-dispute-panel";
 import { PlatformFeedback } from "./platform-feedback";
 import { SaveStudentButton } from "./save-student-button";
@@ -63,7 +66,7 @@ function TaskGroup({ title, tasks, history = false }: { title: string; tasks: Ta
   return <section className={history ? "work-group work-history" : "work-group"} aria-label={title}>
     <h2>{title} <span>{tasks.length}</span></h2>
     {!tasks.length && <p className="work-empty">No ongoing or upcoming tasks.</p>}
-    {tasks.slice(0, limit).map(task => <Link key={task.taskId} className="work-entry" href={`/dashboard/tasks/${task.taskId}`}>
+    {tasks.slice(0, limit).map(task => <div key={task.taskId}><Link key={task.taskId} id={`task-${task.taskId}`} className="work-entry" href={`/dashboard/tasks/${task.taskId}`}>
       <div className="work-copy">
         <div className="work-title"><strong>{task.title}</strong><TaskStatusBadge status={task.status} /></div>
         <div className="work-meta">
@@ -73,7 +76,7 @@ function TaskGroup({ title, tasks, history = false }: { title: string; tasks: Ta
         {!history && task.requiredSkills.length > 0 && <div className="skill-list">{task.requiredSkills.map(skill => <Badge key={skill}>{skill}</Badge>)}</div>}
       </div>
       <b>{formatLkr(task.amountLkr)}</b><ArrowRight size={17} />
-    </Link>)}
+    </Link>{task.status === "CANCELLED" && <RepublishTask task={task}/>}</div>)}
     {tasks.length > limit && <Button variant="secondary" onClick={() => setLimit(limit + 10)}>Show more ({tasks.length - limit})</Button>}
   </section>;
 }
@@ -89,6 +92,8 @@ export function PostedTasksPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
+  const [focusedApplication,setFocusedApplication]=useState<{task:string;application:string}|null>(null);
+  useEffect(()=>{const q=new URLSearchParams(window.location.search);if(q.get("focus")&&q.get("application"))void Promise.resolve().then(()=>setFocusedApplication({task:q.get("focus")!,application:q.get("application")!}));},[]);
   const [status, setStatus] = useState<TaskStatus | "">("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -131,6 +136,7 @@ export function PostedTasksPage() {
   const chronological = (a: Task, b: Task) => scheduledTime(a) - scheduledTime(b);
   const schedule = [...live.sort(chronological), ...upcoming.sort(chronological)];
   return <div className="dashboard-content-stack"><PageHeader eyebrow="TASK MANAGEMENT" title="Posted Tasks" description="Your schedule and task history in Sri Lanka time." action={<ButtonLink href="/dashboard/tasks/new"><Plus size={16} /> Create task</ButtonLink>} />
+    {focusedApplication&&<WithdrawnApplication id={focusedApplication.application}/>}
     <form className="task-filter-bar" onSubmit={(event) => { event.preventDefault();  if (search.trim() !== appliedSearch) setResult(null); setAppliedSearch(search.trim()); }}><label className="search-field"><span className="sr-only">Search tasks</span><Search size={16} aria-hidden="true" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your tasks" /></label><label className="filter-field"><span className="sr-only">Filter by status</span><select className="ui-input" value={status} onChange={(event) => { setResult(null); setStatus(event.target.value as TaskStatus | "");  }}><option value="">All statuses</option>{statuses.filter(Boolean).map((value) => <option key={value} value={value}>{taskStatusLabel(value as TaskStatus)}</option>)}</select></label><Button type="submit" variant="secondary">Search</Button></form>
     {error && <div className="form-alert" role="alert">{error} <button className="text-button" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>}
     {!result && !error && <LoadingState label="Loading posted tasks" />}
@@ -155,6 +161,7 @@ export function TaskDetailsPage() {
   const [error, setError] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelCategory,setCancelCategory]=useState("OTHER");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
@@ -164,7 +171,7 @@ export function TaskDetailsPage() {
   async function performAction(action: "publish" | "cancel") {
     if (!task) return;
     setBusy(true); setError("");
-    try { setTask(await api<Task>(`/api/v1/poster/tasks/${task.taskId}/${action}`, { method: "POST", ...(action === "cancel" && !canEdit ? { body: JSON.stringify({ reason: cancelReason.trim() }) } : {}) })); setCancelOpen(false); setCancelReason(""); router.refresh(); }
+    try { setTask(await api<Task>(`/api/v1/poster/tasks/${task.taskId}/${action}`, { method: "POST", ...(action === "cancel" && !canEdit ? { body: JSON.stringify({ reason: cancelReason.trim(), category: cancelCategory }) } : {}) })); setCancelOpen(false); setCancelReason(""); router.refresh(); }
     catch (cause) { setError(cause instanceof ApiRequestError ? cause.message : cause instanceof Error ? cause.message : "The task could not be updated."); }
     finally { setBusy(false); }
   }
@@ -176,8 +183,10 @@ export function TaskDetailsPage() {
     {error ? <div className="form-alert" role="alert">{error} {error.includes("verify your NIC") ? <Link href="/dashboard/profile">Verify your NIC in Profile</Link> : null}</div> : null}
     <section className="form-section"><div className="form-section-heading"><h2>Task information</h2></div><dl className="profile-details"><div><dt>Amount</dt><dd>{formatLkr(task.amountLkr)}</dd></div><div><dt>Date and time · Sri Lanka</dt><dd>{formatSriLankaDate(task.taskDateTime)}</dd></div><div className="profile-detail-full"><dt>Description</dt><dd>{task.description}</dd></div><div className="profile-detail-full"><dt>Required skills</dt><dd><span className="skill-list">{task.requiredSkills.map((skill) => <Badge key={skill}>{skill}</Badge>)}</span></dd></div><div className="profile-detail-full"><dt>Location</dt><dd>{task.locationAddress}<small className="coordinate-line">{task.latitude}, {task.longitude}</small></dd></div></dl></section>
     <div className="form-actions task-detail-actions"><ButtonLink href={`/dashboard/tasks/${task.taskId}/applications`} variant="secondary">View applications</ButtonLink>{task.status === "ACCEPTED" || task.status === "STARTED" || task.status === "COMPLETED" ? <ButtonLink href={`/dashboard/tasks/${task.taskId}/start`}>View start code &amp; status</ButtonLink> : null}{canEdit ? <ButtonLink href={`/dashboard/tasks/${task.taskId}/edit`} variant="secondary">Edit draft</ButtonLink> : null}{canEdit ? <Button disabled={busy} onClick={() => void performAction("publish")}>Publish task</Button> : null}{canCancel ? <Button variant="secondary" disabled={busy} onClick={() => setCancelOpen(true)}>Cancel task</Button> : null}<ButtonLink href="/dashboard/tasks" variant="secondary">Back to tasks</ButtonLink></div>
+    {task.status === "CANCELLED" && <RepublishTask task={task} />}
+    {["CANCELLED","COMPLETED","ACCEPTED","STARTED"].includes(task.status) && <CommitmentPanel taskId={task.taskId}/>}
     <PaymentDisputePanel taskId={task.taskId} />
-    <Dialog open={cancelOpen} title="Cancel this task?" onClose={() => setCancelOpen(false)}><p>{canEdit || task.status === "PUBLISHED" ? "This task will no longer be available to students." : "The Student will be notified of your reason. Any active safety sharing will stop, and a started task will be flagged for review."} You can’t undo this action.</p>{!["DRAFT", "PUBLISHED"].includes(task.status) && <label className="form-field"><span>Reason for cancellation</span><textarea className="ui-input" required maxLength={1000} value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} rows={3} /></label>}<div className="form-actions"><Button variant="secondary" onClick={() => setCancelOpen(false)}>Keep task</Button><Button className="button-danger" disabled={busy || (!["DRAFT", "PUBLISHED"].includes(task.status) && !cancelReason.trim())} onClick={() => void performAction("cancel")}>Cancel task</Button></div></Dialog>
+    <Dialog open={cancelOpen} title="Cancel this task?" onClose={() => setCancelOpen(false)}><p>{canEdit || task.status === "PUBLISHED" ? "This task will no longer be available to students." : "The Student will be notified of your reason. Any active safety sharing will stop, and a started task will be flagged for review."} You can’t undo this action.</p>{!["DRAFT", "PUBLISHED"].includes(task.status) && <label className="form-field"><span>Cancellation category</span><select className="ui-input" value={cancelCategory} onChange={e=>setCancelCategory(e.target.value)}>{["PERSONAL","EMERGENCY","TRANSPORTATION","PARTICIPANT_UNAVAILABLE","REQUIREMENTS_CHANGED","SAFETY","MUTUAL","OTHER"].map(c=><option key={c} value={c}>{c.replaceAll("_"," ")}</option>)}</select><span>Additional explanation</span><textarea className="ui-input" required maxLength={1000} value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} rows={3} /></label>}<div className="form-actions"><Button variant="secondary" onClick={() => setCancelOpen(false)}>Keep task</Button><Button className="button-danger" disabled={busy || (!["DRAFT", "PUBLISHED"].includes(task.status) && !cancelReason.trim())} onClick={() => void performAction("cancel")}>Cancel task</Button></div></Dialog>
   </div>;
 }
 
@@ -207,6 +216,7 @@ export function ApplicationsPage({ taskId }: { taskId?: string }) {
   const [busyId, setBusyId] = useState("");
   const [notice, setNotice] = useState("");
   const [pendingOnly, setPendingOnly] = useState(true);
+  useEffect(()=>{if(window.location.hash.startsWith("#application-"))void Promise.resolve().then(()=>setPendingOnly(false));},[]);
   useEffect(() => {
     let active = true;
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") setAttempt((value) => value + 1); }, 30000);
@@ -229,7 +239,7 @@ export function ApplicationsPage({ taskId }: { taskId?: string }) {
     <div className="form-actions"><Button type="button" variant={pendingOnly ? undefined : "secondary"} onClick={() => { setPendingOnly(true); setPage(0); }}>New / Pending {pendingOnly && result ? `(${result.totalElements})` : ""}</Button><Button type="button" variant={pendingOnly ? "secondary" : undefined} onClick={() => { setPendingOnly(false); setPage(0); }}>Accepted / Processed {!pendingOnly && result ? `(${result.totalElements})` : ""}</Button></div>
     {error ? <div className="form-alert" role="alert">{error} <button type="button" className="text-button" onClick={() => { setError(""); setAttempt((v) => v + 1); }}>Try again</button></div> : null}
     {notice ? <div className="form-success" role="status">{notice}</div> : null}
-    {result?.content.length ? <><div className="application-list">{result.content.map((application) => <article className="application-row" key={application.applicationId}><div><Link href={`/dashboard/tasks/${application.taskId}`}><strong>{application.taskTitle}</strong></Link><span>{application.studentName} · {application.university} · {application.faculty}</span><SaveStudentButton studentId={application.studentId} /><span>Submitted {formatSriLankaDate(application.submittedAt)}</span></div><div className="application-row-actions"><Badge className={`status-${application.status.toLowerCase()}`}>{application.status.charAt(0) + application.status.slice(1).toLowerCase()}</Badge>{application.status === "PENDING" ? <><Button variant="secondary" disabled={Boolean(busyId)} onClick={() => setSelectedAction({ application, action: "reject" })}>Reject</Button><Button disabled={Boolean(busyId)} onClick={() => setSelectedAction({ application, action: "accept" })}>Select student</Button></> : null}</div></article>)}</div><div className="pagination-bar"><span>{result.totalElements} application{result.totalElements === 1 ? "" : "s"}</span><div><Button variant="secondary" disabled={page <= 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</Button><span>Page {result.page + 1} of {Math.max(1, result.totalPages)}</span><Button variant="secondary" disabled={page + 1 >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div></div></> : !error ? <EmptyState icon={<ArrowDown size={20} />} title={pendingOnly ? "No new applications" : "No processed applications"} description={pendingOnly ? "Pending applications will appear here as students apply." : "Accepted, rejected and withdrawn applications will appear here."} /> : null}
+    {result?.content.length ? <><div className="application-list">{result.content.map((application) => <article id={`application-${application.applicationId}`} className="application-row" key={application.applicationId}><div><Link href={`/dashboard/tasks/${application.taskId}`}><strong>{application.taskTitle}</strong></Link><span>{application.studentName} · {application.university} · {application.faculty}</span><SaveStudentButton studentId={application.studentId} /><span>Submitted {formatSriLankaDate(application.submittedAt)}</span></div><div className="application-row-actions"><Badge className={`status-${application.status.toLowerCase()}`}>{application.status.charAt(0) + application.status.slice(1).toLowerCase()}</Badge>{application.status === "PENDING" ? <><Button variant="secondary" disabled={Boolean(busyId)} onClick={() => setSelectedAction({ application, action: "reject" })}>Reject</Button><Button disabled={Boolean(busyId)} onClick={() => setSelectedAction({ application, action: "accept" })}>Select student</Button></> : null}</div></article>)}</div><div className="pagination-bar"><span>{result.totalElements} application{result.totalElements === 1 ? "" : "s"}</span><div><Button variant="secondary" disabled={page <= 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</Button><span>Page {result.page + 1} of {Math.max(1, result.totalPages)}</span><Button variant="secondary" disabled={page + 1 >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button></div></div></> : !error ? <EmptyState icon={<ArrowDown size={20} />} title={pendingOnly ? "No new applications" : "No processed applications"} description={pendingOnly ? "Pending applications will appear here as students apply." : "Accepted, rejected and withdrawn applications will appear here."} /> : null}
     <Dialog open={selectedAction !== null} title={selectedAction?.action === "accept" ? "Select this student?" : "Reject this application?"} onClose={() => setSelectedAction(null)}><p>{selectedAction?.action === "accept" ? "This selects the student and closes the task to new applications. Other pending applications will be rejected." : "This application will be marked as rejected. This action cannot be undone."}</p><div className="form-actions"><Button variant="secondary" disabled={Boolean(busyId)} onClick={() => setSelectedAction(null)}>Go back</Button><Button className={selectedAction?.action === "reject" ? "button-danger" : ""} disabled={Boolean(busyId)} onClick={() => void changeApplication()}>{busyId ? "Saving…" : selectedAction?.action === "accept" ? "Select student" : "Reject application"}</Button></div></Dialog>
   </div>;
 }

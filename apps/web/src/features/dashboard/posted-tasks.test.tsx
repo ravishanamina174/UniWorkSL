@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { PostedTasksPage } from "./dashboard-pages";
 
 const request = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("./use-api", () => ({ useAuthenticatedApi: () => request }));
 afterEach(() => { cleanup(); request.mockReset(); vi.useRealTimers(); });
 
@@ -13,6 +14,7 @@ it("prioritizes live and nearest upcoming work across pages and separates histor
     taskId: title, title, status, taskDateTime: `2026-12-12T${hour}:00:00`,
     amountLkr: 1000, requiredSkills: [], locationAddress: "Colombo",
   });
+  request.mockResolvedValue({eligible:true,republishedTaskId:null,reason:"New task"});
   request.mockResolvedValueOnce({ totalPages: 2, content: [
     task("Done", "COMPLETED", 11), task("Later", "PUBLISHED", 16), task("Past", "ACCEPTED", 11),
   ] }).mockResolvedValueOnce({ totalPages: 2, content: [
@@ -27,4 +29,6 @@ it("prioritizes live and nearest upcoming work across pages and separates histor
   expect(history.getAllByRole("link")).toHaveLength(2);
   expect(history.getByText("Done")).toBeInTheDocument();
   expect(history.getByText("Cancelled job")).toBeInTheDocument();
+  expect(await history.findByRole("button",{name:"Republish"})).toBeInTheDocument();
+  expect(history.getByRole("button",{name:"Edit & Republish"})).toBeInTheDocument();
 });

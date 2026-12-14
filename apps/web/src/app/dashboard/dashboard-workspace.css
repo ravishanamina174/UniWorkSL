@@ -397,3 +397,7 @@
 .achievement-badge[data-level="Gold"] { border-color: #c79b39; color: #c79b39; }
 .achievement-badge[data-level="Platinum"] { border-color: var(--dashboard-blue); color: var(--dashboard-blue); }
 .achievement-badge[data-level="Top Contributor"] { border-color: var(--dashboard-coral); color: var(--dashboard-coral); }
+
+.dashboard-root .work-entry:target,.dashboard-root .application-row:target { outline:2px solid var(--accent); outline-offset:3px; }
+
+.dashboard-root .notification-target { border-color:var(--accent); }

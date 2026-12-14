@@ -14,7 +14,7 @@ import { isValidCoordinatePair, parseRequiredSkills } from "./task-form-validati
 import { VoiceInput } from "./voice-input";
 import { acceptsWordEdit, countWords } from "./word-limits";
 
-export function TaskForm({ initial, taskId }: { initial?: Task; taskId?: string }) {
+export function TaskForm({ initial, taskId, republishFrom }: { initial?: Task; taskId?: string; republishFrom?: string }) {
   const api = useAuthenticatedApi();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -73,13 +73,15 @@ export function TaskForm({ initial, taskId }: { initial?: Task; taskId?: string 
     }
     try {
       let result: Task;
-      if (savedTaskId) {
+      if (republishFrom) {
+        result = await api<Task>(`/api/v1/poster/tasks/${republishFrom}/republish`, { method: "POST", body: JSON.stringify(payload) });
+      } else if (savedTaskId) {
         result = await api<Task>(`/api/v1/poster/tasks/${savedTaskId}`, { method: "PUT", body: JSON.stringify(payload) });
       } else {
         result = await api<Task>("/api/v1/poster/tasks", { method: "POST", body: JSON.stringify(payload) });
         setSavedTaskId(result.taskId);
       }
-      if (publish) result = await api<Task>(`/api/v1/poster/tasks/${result.taskId}/publish`, { method: "POST" });
+      if (publish && !republishFrom) result = await api<Task>(`/api/v1/poster/tasks/${result.taskId}/publish`, { method: "POST" });
       router.push(`/dashboard/tasks/${result.taskId}`);
       router.refresh();
     } catch (cause) {
@@ -110,6 +112,6 @@ export function TaskForm({ initial, taskId }: { initial?: Task; taskId?: string 
       </div>
     </section>
     {error ? <div className="form-alert" role="alert">{verificationRequired ? <strong>NIC Verification Required. </strong> : null}{error} {verificationRequired ? <Link href="/dashboard/profile">Verify your NIC in Profile</Link> : null}{savedTaskId ? <> Draft saved. <Link href={`/dashboard/tasks/${savedTaskId}`}>Open task</Link></> : null}</div> : null}
-    <div className="form-actions"><Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button><Button type="submit" variant="secondary" disabled={saving}>{saving ? "Saving…" : "Save draft"}</Button><Button type="submit" data-publish="true" disabled={saving}>{saving ? "Saving…" : "Publish task"}</Button></div>
+    <div className="form-actions"><Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>{!republishFrom&&<Button type="submit" variant="secondary" disabled={saving}>{saving ? "Saving…" : "Save draft"}</Button>}<Button type="submit" data-publish="true" disabled={saving}>{saving ? "Saving…" : "Publish task"}</Button></div>
   </form>;
 }

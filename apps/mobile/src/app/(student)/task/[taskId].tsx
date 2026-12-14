@@ -1,3 +1,4 @@
+import {CommitmentEvidence} from "@/components/commitment-evidence";
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -21,6 +22,7 @@ export default function TaskDetailsScreen() {
   const [notice, setNotice] = useState('');
   const [verificationRequired, setVerificationRequired] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelCategory,setCancelCategory]=useState('OTHER');
   const [cancelBusy, setCancelBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -61,7 +63,7 @@ export default function TaskDetailsScreen() {
       { text: 'Keep task', style: 'cancel' },
       { text: 'Cancel task', style: 'destructive', onPress: async () => {
         setCancelBusy(true);
-        try { setTask(await api.cancelTask(task.taskId, cancelReason.trim())); setCancelReason(''); }
+        try { setTask(await api.cancelTask(task.taskId, cancelReason.trim(),cancelCategory)); setCancelReason(''); }
         catch (cause) { Alert.alert('Could not cancel task', cause instanceof Error ? cause.message : 'Please try again.'); }
         finally { setCancelBusy(false); }
       } },
@@ -85,7 +87,7 @@ export default function TaskDetailsScreen() {
         {task.category ? <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{STUDENT_CATEGORIES.find((item) => item.value === task.category)?.label || task.category}</Text> : null}
         <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 23, fontWeight: '700', lineHeight: 29 }}>{task.title}</Text>
         <Text style={{ color: theme.accent, fontSize: 25, fontWeight: '800' }}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
-        <Text style={{ color: theme.muted, fontSize: 13 }}>Payment is arranged directly with the Task Poster.</Text>
+        <Text style={{ color: theme.muted, fontSize: 13 }}>Applying indicates willingness to undertake the specified work if selected. Payment is arranged directly with the Task Poster.</Text>
         <SectionTitle>About the task</SectionTitle>
         <Text style={{ color: theme.text, fontSize: 15, lineHeight: 23 }}>{task.description}</Text>
         <SectionTitle>Required skills</SectionTitle>
@@ -105,7 +107,8 @@ export default function TaskDetailsScreen() {
       {verificationRequired ? <AppButton title="Open Profile to verify NIC" variant="secondary" onPress={() => router.push('/(student)/(tabs)/profile')} /> : null}
       {canApply ? <AppButton title="Apply for this task" onPress={apply} loading={applying} /> : null}
       {scheduleStart ? <AppButton title={task.status === 'STARTED' ? 'View task start' : 'Start task'} icon={ShieldCheck} onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/start', params: { taskId } })} /> : null}
-      {canCancel ? <Card style={{ gap: 10, borderColor: theme.border }}><Text style={{ color: theme.muted, fontSize: 13 }}>Need to leave this task? Explain what happened so the Task Poster can respond.</Text><TextField label="Reason for cancellation" value={cancelReason} onChangeText={setCancelReason} maxLength={1000} multiline /><AppButton title="Cancel task" variant="secondary" disabled={!cancelReason.trim() || cancelBusy} loading={cancelBusy} onPress={confirmCancellation} /></Card> : null}
+      {['CANCELLED','COMPLETED'].includes(task.status)?<CommitmentEvidence taskId={task.taskId}/>:null}
+      {canCancel ? <Card style={{ gap: 10, borderColor: theme.border }}>{['PERSONAL','EMERGENCY','TRANSPORTATION','PARTICIPANT_UNAVAILABLE','REQUIREMENTS_CHANGED','SAFETY','MUTUAL','OTHER'].map(c=><AppButton key={c} title={`${cancelCategory===c?'✓ ':''}${c.replaceAll('_',' ')}`} size="small" variant="secondary" onPress={()=>setCancelCategory(c)}/>)}<Text style={{ color: theme.muted, fontSize: 13 }}>Need to leave this task? Explain what happened so the Task Poster can respond.</Text><TextField label="Reason for cancellation" value={cancelReason} onChangeText={setCancelReason} maxLength={1000} multiline /><AppButton title="Cancel task" variant="secondary" disabled={!cancelReason.trim() || cancelBusy} loading={cancelBusy} onPress={confirmCancellation} /></Card> : null}
       {completed ? <AppButton title="Leave a review" variant="secondary" onPress={() => router.push({ pathname: '/(student)/tasks/[taskId]/review', params: { taskId } })} /> : null}
       {!canApply && !scheduleStart && !completed && !applicationStatus ? <Card><Text style={{ color: theme.muted, fontSize: 14 }}>This task is not accepting applications right now.</Text></Card> : null}
     </Screen>

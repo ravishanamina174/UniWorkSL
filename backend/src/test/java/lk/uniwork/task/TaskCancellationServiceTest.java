@@ -52,6 +52,7 @@ class TaskCancellationServiceTest {
         when(execution.getStudent()).thenReturn(student);
         when(student.getId()).thenReturn(studentId);
         when(task.getStatus()).thenReturn(status);
+        when(task.getScheduledAt()).thenReturn(java.time.Instant.parse("2027-01-01T09:00:00Z"));
     }
 
     @Test void posterCancelsAcceptedDirectTaskAndNotifiesOnlyStudent() {

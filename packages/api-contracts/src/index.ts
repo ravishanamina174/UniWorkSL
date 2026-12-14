@@ -267,3 +267,12 @@ export type PaymentDispute = {
   respondedAt: string | null;
   updatedAt: string;
 };
+
+/** Cancellation context is a participant statement, never an attribution of fault. */
+export const CANCELLATION_CATEGORIES = ['PERSONAL','EMERGENCY','TRANSPORTATION','PARTICIPANT_UNAVAILABLE','REQUIREMENTS_CHANGED','SAFETY','MUTUAL','OTHER'] as const;
+export type CancellationCategory = typeof CANCELLATION_CATEGORIES[number];
+export type CommitmentResponsibility = 'UNRESOLVED' | 'STUDENT' | 'TASK_POSTER' | 'EXTERNAL' | 'SHARED' | 'INSUFFICIENT_EVIDENCE';
+export type CommitmentStatementInput = { explanation: string; requestReview: boolean };
+export type CommitmentDecisionInput = { responsibility: CommitmentResponsibility; reason: string; expectedRevision: number };
+export type CompletionConfirmationInput = { confirmed: boolean; explanation?: string };
+export type RepublicationEligibility = { eligible: boolean; republishedTaskId: string | null; reason: string };

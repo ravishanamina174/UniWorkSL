@@ -78,6 +78,8 @@ public class Task {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name="republished_from_task_id") private UUID republishedFromTaskId;
+    public void setRepublishedFromTaskId(UUID id) { republishedFromTaskId=id; }
     protected Task() { }
 
     public Task(UniWorkUser poster, String title, String description, BigDecimal amountLkr, Instant scheduledAt,

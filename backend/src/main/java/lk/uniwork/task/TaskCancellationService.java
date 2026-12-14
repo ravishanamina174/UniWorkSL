@@ -42,7 +42,8 @@ public class TaskCancellationService {
         String reason = request.reason().trim();
         if (reason.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "CANCELLATION_REASON_REQUIRED", "Enter a cancellation reason.");
         boolean started = task.getStatus() == TaskStatus.STARTED || task.getStatus() == TaskStatus.ONGOING;
-        db.update("insert into task_cancellations(task_id,cancelled_by_user_id,reason) values(?,?,?)", taskId, actor.getId(), reason);
+        db.update("insert into task_cancellations(task_id,cancelled_by_user_id,reason,category,scheduled_at,execution_stage,student_user_id,poster_user_id) values(?,?,?,?,?,?,?,?)", taskId, actor.getId(), reason, request.effectiveCategory().name(), java.sql.Timestamp.from(task.getScheduledAt()), task.getStatus().name(), execution.getStudent().getId(), task.getPoster().getId());
+        db.update("insert into commitment_reviews(task_id) values(?) on conflict do nothing",taskId);
         sessions.findByExecutionTaskIdAndExecutionStudentClerkUserId(taskId, execution.getStudent().getClerkUserId())
                 .ifPresent(session -> session.revoke(Instant.now()));
         execution.cancelPin();

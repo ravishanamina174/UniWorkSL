@@ -121,7 +121,7 @@ export class UniWorkApi {
     return this.request<PageResponse<Task>>(`/api/v1/student/tasks?${params.toString()}`);
   };
   getTask = (taskId: string) => this.request<Task>(`/api/v1/student/tasks/${taskId}`);
-  cancelTask = (taskId: string, reason: string) => this.request<Task>(`/api/v1/student/tasks/${taskId}/cancel`, json('POST', { reason }));
+  cancelTask = (taskId: string, reason: string, category = 'OTHER') => this.request<Task>(`/api/v1/student/tasks/${taskId}/cancel`, json('POST', { reason, category }));
   applyForTask = (taskId: string, introduction = 'I can help with this task and will follow the agreed schedule.') => this.request<StudentTaskApplication>(`/api/v1/student/tasks/${taskId}/applications`, { method: 'POST', body: JSON.stringify({ introduction }) });
   listApplications = (page = 0, size = 50, status?: string) => this.request<PageResponse<StudentTaskApplication>>(`/api/v1/student/applications?page=${page}&size=${size}${status ? `&status=${status}` : ''}`);
   withdrawApplication = (applicationId: string) => this.request<StudentTaskApplication>(`/api/v1/student/applications/${applicationId}/withdraw`, { method: 'POST' });

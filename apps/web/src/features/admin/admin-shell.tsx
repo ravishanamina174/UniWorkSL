@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/watchlist", label: "Safety Watchlist", icon: ShieldAlert },
   { href: "/admin/disputes", label: "Payment Disputes", icon: FileWarning },
   { href: "/admin/cases", label: "Investigations", icon: ClipboardList },
+  { href: "/admin/commitment-reviews", label: "Commitment Reviews", icon: ClipboardList },
   { href: "/admin/identity-reviews", label: "Identity Reviews", icon: ScanFace },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: Activity },
 ];

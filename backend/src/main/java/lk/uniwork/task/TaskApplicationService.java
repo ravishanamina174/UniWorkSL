@@ -82,6 +82,7 @@ public class TaskApplicationService {
         entityManager.refresh(application);
         if (application.getStatus() != TaskApplicationStatus.PENDING) throw conflict("Only pending applications can be withdrawn.");
         application.withdraw();
+        if(notifications!=null) notifications.create(application.getTask().getPoster().getId(), "withdrawal:"+applicationId+":"+UUID.randomUUID(), "APPLICATION_WITHDRAWAL", "Application withdrawn", "A Student withdrew their pending application. The task remains published.", "TASK_APPLICATION", application.getTask().getId()+":"+applicationId);
         return withStudentProfile(application);
     }
 
@@ -143,6 +144,11 @@ public class TaskApplicationService {
         return withStudentProfile(selected);
     }
 
+    @Transactional(readOnly=true)
+    public TaskApplicationResponse getPosterApplication(String subject, UUID id) {
+        identities.requireTaskPoster(subject);
+        return withStudentProfile(applications.findByIdAndTaskPosterClerkUserId(id,subject).orElseThrow(()->notFound("APPLICATION_NOT_FOUND","Application unavailable.")));
+    }
     private TaskApplicationResponse withStudentProfile(TaskApplication application) {
         StudentProfile profile = profiles.findById(application.getStudent().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "STUDENT_PROFILE_MISSING", "The applicant profile is unavailable."));
