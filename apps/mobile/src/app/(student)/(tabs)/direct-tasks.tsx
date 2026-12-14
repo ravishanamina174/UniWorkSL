@@ -1,3 +1,4 @@
+import {Reliability,usePosters} from '@/components/reliability';
 import { useCallback, useState } from 'react';
 import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ export default function DirectTasksScreen() {
   const router = useRouter();
   const [items, setItems] = useState<DirectTask[]>([]);
   const [historyItems, setHistoryItems] = useState<DirectTask[]>([]);
+  const scores=usePosters('OFFER',items.map(item=>item.directTaskId));
   const [historyLimit, setHistoryLimit] = useState(3);
   const [hasMoreHistory, setHasMoreHistory] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -50,7 +52,7 @@ export default function DirectTasksScreen() {
     {loading ? <LoadingState label="Loading offers…" /> : error ? <ErrorState message={error} onRetry={() => void load()} /> : items.length + historyItems.length === 0 ? <EmptyState title="No direct offers yet" detail="When a Task Poster sends you an offer, it will appear here with the budget, location and next steps." /> : <>{[...items, ...historyItems].map((item, index) =>
       <View key={item.directTaskId}>{index === 0 && items.length ? <SectionTitle>Pending, accepted &amp; ongoing ({items.length})</SectionTitle> : null}{index === items.length && historyItems.length ? <SectionTitle>History ({historyItems.length})</SectionTitle> : null}<Card style={{ gap: 11 }}>
         <View style={styles.heading}><View style={styles.headingCopy}><Text style={[styles.eyebrow, { color: theme.muted }]}>FROM {item.posterName}</Text><Text style={[styles.title, { color: theme.text }]}>Direct offer</Text></View><StatusPill status={item.status} /></View>
-        <Text style={[styles.description, { color: theme.text }]}>{item.description}</Text>
+        {index<items.length&&<Reliability value={scores[item.directTaskId]} expanded/>}<Text style={[styles.description, { color: theme.text }]}>{item.description}</Text>
         <Text style={[styles.amount, { color: theme.success }]}>LKR {Number(item.amountLkr).toLocaleString('en-LK')}</Text>
         <View style={[styles.details, { borderColor: theme.border, backgroundColor: theme.subtle }]}>
           <View style={styles.detailRow}><CalendarDays size={16} color={theme.muted} /><Text style={[styles.detailText, { color: theme.muted }]}>{formatDate(item.scheduledAt)}</Text></View>

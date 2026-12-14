@@ -276,3 +276,23 @@ export type CommitmentStatementInput = { explanation: string; requestReview: boo
 export type CommitmentDecisionInput = { responsibility: CommitmentResponsibility; reason: string; expectedRevision: number };
 export type CompletionConfirmationInput = { confirmed: boolean; explanation?: string };
 export type RepublicationEligibility = { eligible: boolean; republishedTaskId: string | null; reason: string };
+
+export type ReliabilitySummary = {
+  status: "DISABLED" | "BUILDING" | "UPDATING" | "ESTABLISHED" | "RANGE";
+  low?: number | null; high?: number | null;
+};
+export type ReliabilityDetail = {
+  summary: ReliabilitySummary; completed: number; attributable: number; unresolved: number;
+  calculated?: string; version: string; assessments: { calculated:string; version:string; s:number; f:number; u:number; summary:ReliabilitySummary }[];
+  changes: {task:string; reason:string; s:number; f:number; u:number; source?:string; revision:number; changed:string; version:string}[];
+};
+export function reliabilityLabel(value?: ReliabilitySummary) {
+  if (!value) return "Reliability temporarily unavailable";
+  if (value.status === "DISABLED") return "";
+  if (value.status === "BUILDING") return "Building reliability — insufficient commitment history.";
+  if (value.status === "UPDATING" || value.low == null || value.high == null) return "Updating reliability…";
+  const number = (n:number) => Number(n.toFixed(2));
+  return value.status === "RANGE" ? `Reliability ${number(value.low)}–${number(value.high)} · unresolved` : `Reliability ${number(value.low)}`;
+}
+export const reliabilityNote = "Reliability reflects recorded task commitments. It is not a guarantee of personal safety or future behavior.";
+export const reliabilityGuide = "Confirmed work raises the index. Attributable cancellations lower it. Early cancellations carry half the weight of late ones. Exempt outcomes have no effect. A range shows what would change if unresolved cancellations were attributed or exempted. Even a narrow range can reflect little history. These are scenarios, not confidence intervals.";

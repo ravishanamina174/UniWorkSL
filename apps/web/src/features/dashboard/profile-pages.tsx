@@ -1,4 +1,5 @@
 "use client";
+import {ReliabilityProfile} from "./reliability";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export function ProfileViewPage() {
   return <div className="dashboard-content-stack">
     <header className="dashboard-page-head"><div><p className="eyebrow">ACCOUNT</p><h1>Profile</h1><p>Your private Task Poster information.</p></div><ButtonLink href="/dashboard/profile/edit" variant="secondary">Edit profile <ArrowUpRight size={15} /></ButtonLink></header>
     <section className="profile-summary-panel"><span className="empty-state-icon"><UserRound size={20} /></span><div><h2>{profile.fullName}</h2><p>Task Poster</p></div></section>
-    <section className="poster-achievement" data-level={achievement?.achievement} aria-label="Task achievements">
+    <ReliabilityProfile/><section className="poster-achievement" data-level={achievement?.achievement} aria-label="Task achievements">
       <span className="poster-medal"><TierIcon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
       <div><h2>Task achievements</h2>
         <strong>{achievement?.achievement ?? (achievementFailed ? "Achievement unavailable" : "Loading…")}</strong>

@@ -1,3 +1,4 @@
+import {Reliability,usePosters} from '@/components/reliability';
 import {CommitmentEvidence} from "@/components/commitment-evidence";
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
@@ -70,6 +71,7 @@ export default function TaskDetailsScreen() {
     ]);
   }
 
+  const scores=usePosters('TASK',[taskId]);
   if (loading) return <LoadingState label="Loading task details…" />;
   if (error) return <Screen><ErrorState message={error} onRetry={load} /></Screen>;
   if (!task) return <Screen><EmptyState title="Task not found" detail="This task may no longer be available." /></Screen>;
@@ -87,7 +89,7 @@ export default function TaskDetailsScreen() {
         {task.category ? <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{STUDENT_CATEGORIES.find((item) => item.value === task.category)?.label || task.category}</Text> : null}
         <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 23, fontWeight: '700', lineHeight: 29 }}>{task.title}</Text>
         <Text style={{ color: theme.accent, fontSize: 25, fontWeight: '800' }}>LKR {Number(task.amountLkr).toLocaleString('en-LK')}</Text>
-        <Text style={{ color: theme.muted, fontSize: 13 }}>Applying indicates willingness to undertake the specified work if selected. Payment is arranged directly with the Task Poster.</Text>
+        <Reliability value={scores[taskId]} expanded/><Text style={{ color: theme.muted, fontSize: 13 }}>Applying indicates willingness to undertake the specified work if selected. Payment is arranged directly with the Task Poster.</Text>
         <SectionTitle>About the task</SectionTitle>
         <Text style={{ color: theme.text, fontSize: 15, lineHeight: 23 }}>{task.description}</Text>
         <SectionTitle>Required skills</SectionTitle>

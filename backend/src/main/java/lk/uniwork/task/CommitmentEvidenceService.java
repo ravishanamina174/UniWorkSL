@@ -115,7 +115,7 @@ public class CommitmentEvidenceService {
         var rows=db.queryForList("select poster_response from task_completion_evidence where task_id=? for update",String.class,id);
         if(rows.isEmpty() || !"DISAGREED".equals(rows.getFirst())) throw conflict("No completion disagreement to review.");
         UUID decision=UUID.randomUUID();
-        db.update("insert into completion_review_decisions(decision_id,task_id,outcome,reason,admin_clerk_id) values(?,?,?,?,?)",decision,id,request.outcome(),request.reason().trim(),admin);
+        db.update("insert into completion_review_decisions(decision_id,task_id,outcome,reason,admin_clerk_id,created_at) values(?,?,?,?,?,clock_timestamp())",decision,id,request.outcome(),request.reason().trim(),admin);
         db.update("insert into admin_audit_events(audit_id,admin_clerk_id,action,target_type,target_id,after_state,reason) values(?,?,'COMPLETION_DECISION','COMPLETION',?,?,?)",decision,admin,id,request.outcome(),request.reason().trim());
         notifyBoth(id,decision.toString(),"Completion review updated","An administrator recorded a completion review outcome.");
     }

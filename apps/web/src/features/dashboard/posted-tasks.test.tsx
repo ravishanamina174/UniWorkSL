@@ -28,7 +28,7 @@ it("prioritizes live and nearest upcoming work across pages and separates histor
   const history = within(screen.getByRole("region", { name: "Task history" }));
   expect(history.getAllByRole("link")).toHaveLength(2);
   expect(history.getByText("Done")).toBeInTheDocument();
-  expect(history.getByText("Cancelled job")).toBeInTheDocument();
+  expect(history.getByRole("link", { name: /Cancelled job/ })).toBeInTheDocument();
   expect(await history.findByRole("button",{name:"Republish"})).toBeInTheDocument();
   expect(history.getByRole("button",{name:"Edit & Republish"})).toBeInTheDocument();
 });
